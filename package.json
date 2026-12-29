@@ -22,11 +22,11 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@capacitor/android": "^9.2.1",
-    "@capacitor/camera": "^9.0.2",
-    "@capacitor/cli": "^9.2.1",
-    "@capacitor/core": "^9.2.1",
-    "@capacitor/ios": "^9.2.1",
+    "@capacitor/android": "^8.1.0",
+    "@capacitor/camera": "^8.0.1",
+    "@capacitor/cli": "^8.5.0",
+    "@capacitor/core": "^8.1.0",
+    "@capacitor/ios": "^8.1.0",
     "idb": "^8.0.4",
     "jszip": "^3.10.2",
     "oidc-client-ts": "^3.5.0",
