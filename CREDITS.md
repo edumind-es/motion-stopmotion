@@ -35,7 +35,7 @@ Se sirve desde el propio sitio; no se pide nada a Google Fonts.
 
 `public/icons/*` (icono de la PWA, logotipo de Motion, logotipo del pie) son obra propia de
 Luis Vilela Acuña. Los emojis de la interfaz los dibuja la tipografía del sistema. La
-marca EDUmind® no se cede con el código: ver [TRADEMARKS.md](TRADEMARKS.md).
+marca EDUmind® se puede compartir gratis con la app sin modificar: ver [TRADEMARKS.md](TRADEMARKS.md).
 
 ## Librerías principales
 
