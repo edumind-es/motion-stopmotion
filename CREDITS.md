@@ -27,14 +27,19 @@ fotogramas fuera de la app, añádela tú.
 
 | Tipografía | Autor | Origen | Licencia |
 |---|---|---|---|
-| Inter (variable) | Rasmus Andersson y The Inter Project Authors | https://github.com/rsms/inter (v4.1) | SIL Open Font License 1.1 — [`public/fonts/inter/OFL.txt`](public/fonts/inter/OFL.txt) |
+| Fraunces (variable) | The Fraunces Project Authors | https://github.com/undercasetype/Fraunces | SIL Open Font License 1.1 — [`public/fonts/edumind/OFL.txt`](public/fonts/edumind/OFL.txt) |
+| Space Grotesk (variable) | The Space Grotesk Project Authors | https://github.com/floriankarsten/space-grotesk | SIL Open Font License 1.1 — [`public/fonts/edumind/OFL.txt`](public/fonts/edumind/OFL.txt) |
+| Archivo (variable) | The Archivo Project Authors | https://github.com/Omnibus-Type/Archivo | SIL Open Font License 1.1 — [`public/fonts/edumind/OFL.txt`](public/fonts/edumind/OFL.txt) |
+| JetBrains Mono (variable) | The JetBrains Mono Project Authors | https://github.com/JetBrains/JetBrainsMono | SIL Open Font License 1.1 — [`public/fonts/edumind/OFL.txt`](public/fonts/edumind/OFL.txt) |
 
-Se sirve desde el propio sitio; no se pide nada a Google Fonts.
+Fraunces y Space Grotesk son las de la aplicación y la guía del alumnado; Archivo y
+JetBrains Mono, las de la guía docente. Se sirven desde el propio sitio; no se pide nada a
+Google Fonts.
 
 ## Iconos e ilustraciones
 
-`public/icons/*` (icono de la PWA, logotipo de Motion, logotipo del pie) son obra propia de
-Luis Vilela Acuña. Los emojis de la interfaz los dibuja la tipografía del sistema. La
+`public/icons/*` (icono de la PWA) es obra propia de
+Luis Vilela Acuña, igual que los iconos de trazo de la interfaz (`src/icons.ts`). Los emojis de los pictogramas sin imagen los dibuja la tipografía del sistema. La
 marca EDUmind® se puede compartir gratis con la app sin modificar: ver [TRADEMARKS.md](TRADEMARKS.md).
 
 ## Librerías principales
@@ -44,13 +49,14 @@ marca EDUmind® se puede compartir gratis con la app sin modificar: ver [TRADEMA
 | Vite y vite-plugin-pwa | compilación y service worker | MIT |
 | TypeScript | tipos | Apache-2.0 |
 | idb | IndexedDB con promesas | ISC |
+| gifenc | exportar la animación en GIF | MIT |
 | jszip | exportar ZIP | MIT o GPL-3.0-or-later (dual) |
+| mp4-muxer | exportar el vídeo en MP4 | MIT |
 | pdf-lib | exportar PDF y plantillas A4 | MIT |
 | workbox-window | actualización de la PWA | MIT |
-| oidc-client-ts | inicio de sesión OIDC opcional | Apache-2.0 |
 | Capacitor (core, camera, android, ios) | empaquetado móvil, no usado en la web | MIT |
-| Express, cors, better-sqlite3, jose (servidor) | API opcional de proyectos y galería | MIT |
+| Express, cors, better-sqlite3, jose (servidor) | API de proyectos de las versiones anteriores a la 4.0.0; la app ya no la usa | MIT |
 | dotenv (servidor) | leer `.env` | BSD-2-Clause |
-| Vitest y happy-dom | pruebas | MIT |
+| Vitest, happy-dom y fake-indexeddb | pruebas | MIT (fake-indexeddb: Apache-2.0) |
 
 Las versiones exactas están en `package.json` y `server/package.json`.

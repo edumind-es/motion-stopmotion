@@ -7,8 +7,8 @@ Licensed under AGPL-3.0-or-later OR EUPL-1.2. See LICENSE.
 Public source repository:
 https://github.com/edumind-es/motion-stopmotion
 
-This repository contains both the web application and the API server that
-motion.edumind.es runs, as required by AGPL-3.0 section 13.
+This repository contains the web application that motion.edumind.es runs. The
+server/ folder is the API of versions before 4.0.0, kept for reference only.
 
 EDUmind(R) is a registered trademark. You may use the unmodified
 project, and share it free of charge, with its name and logos. Modified
@@ -18,5 +18,6 @@ See TRADEMARKS.md.
 Third-party material (see CREDITS.md):
 - Pictograms: author Sergio Palao. Origin: ARASAAC (http://www.arasaac.org).
   License: CC BY-NC-SA. Property: Gobierno de Aragón (Spain).
-- Inter typeface: The Inter Project Authors, SIL Open Font License 1.1
-  (public/fonts/inter/OFL.txt).
+- Fraunces, Space Grotesk, Archivo and JetBrains Mono typefaces: their
+  respective project authors, SIL Open Font License 1.1
+  (public/fonts/edumind/OFL.txt).

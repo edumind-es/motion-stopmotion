@@ -1,17 +1,12 @@
 /*
  * Copyright (C) 2024-2026 Luis Vilela Acuña <contacto@edumind.es>
- * Author: Luis Vilela Acuña
- *
- * AVISO LOPD / RGPD:
- * La importación de vídeo procesa el archivo EXCLUSIVAMENTE en el
- * dispositivo del usuario. El vídeo original no se almacena; solo se
- * guardan los fotogramas individuales seleccionados por el usuario.
- * El buffer de vídeo se libera tan pronto como se extraen los fotogramas.
- *
- * En contexto educativo: asegúrate de contar con el consentimiento
- * de los participantes antes de importar vídeo con personas identificables.
+ * SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
  */
 
+// Convertir un vídeo en fotos. El vídeo se procesa solo en el dispositivo y
+// no se guarda: se conservan únicamente las fotos que salen de él.
+
+import { t } from './i18n'
 import type { FrameData, FrameSource } from './types'
 
 export interface VideoImportOptions {
@@ -36,7 +31,7 @@ export async function importVideoFile(
   opts: VideoImportOptions
 ): Promise<VideoImportResult> {
   if (file.size > MAX_VIDEO_SIZE_BYTES) {
-    throw new Error(`El archivo supera los 500 MB permitidos (${(file.size / 1024 / 1024).toFixed(0)} MB)`)
+    throw new Error(t('error.video.tooBig', { size: (file.size / 1024 / 1024).toFixed(0) }))
   }
 
   const objectUrl = URL.createObjectURL(file)
@@ -76,13 +71,13 @@ async function extractFramesFromUrl(
   // Esperar metadatos (duración, dimensiones)
   await new Promise<void>((resolve, reject) => {
     video.onloadedmetadata = () => resolve()
-    video.onerror = () => reject(new Error('No se pudo cargar el vídeo. Formato no compatible.'))
-    setTimeout(() => reject(new Error('Tiempo de espera agotado cargando metadatos del vídeo.')), 10000)
+    video.onerror = () => reject(new Error(t('error.video.format')))
+    setTimeout(() => reject(new Error(t('error.video.timeout'))), 10000)
   })
 
-  const durationMs = video.duration * 1000
+  const durationMs = (await resolveDuration(video)) * 1000
   if (!isFinite(durationMs) || durationMs <= 0) {
-    throw new Error('El vídeo no tiene duración válida.')
+    throw new Error(t('error.video.duration'))
   }
 
   const frameIntervalMs = 1000 / Math.max(1, fps)
@@ -92,7 +87,7 @@ async function extractFramesFromUrl(
   )
 
   if (totalExtractable === 0) {
-    throw new Error('El vídeo es demasiado corto para extraer fotogramas con los FPS configurados.')
+    throw new Error(t('error.video.tooShort'))
   }
 
   const canvas = document.createElement('canvas')
@@ -137,6 +132,28 @@ async function extractFramesFromUrl(
   video.load()
 
   return { frames, durationMs, totalExtractable }
+}
+
+// Los clips grabados con la cámara (MediaRecorder) no llevan la duración en
+// la cabecera y el navegador la da como infinita. Saltar muy lejos le obliga
+// a recorrer el archivo y calcularla.
+async function resolveDuration(video: HTMLVideoElement): Promise<number> {
+  if (Number.isFinite(video.duration)) return video.duration
+
+  await new Promise<void>((resolve) => {
+    const timeout = setTimeout(finish, 8000)
+    function finish() {
+      clearTimeout(timeout)
+      video.removeEventListener('durationchange', onChange)
+      resolve()
+    }
+    function onChange() {
+      if (Number.isFinite(video.duration)) finish()
+    }
+    video.addEventListener('durationchange', onChange)
+    video.currentTime = Number.MAX_SAFE_INTEGER
+  })
+  return video.duration
 }
 
 function seekTo(video: HTMLVideoElement, timeS: number): Promise<void> {

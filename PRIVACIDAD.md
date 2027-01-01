@@ -1,83 +1,63 @@
 # Privacidad y protección de datos — Motion
 
-Este documento describe qué trata la aplicación tal y como está publicada aquí, y qué trata la instancia que EDUmind opera en [motion.edumind.es](https://motion.edumind.es). Está escrito para tres lectores: el docente que la usa, el responsable de protección de datos de un centro, y quien quiera auditar el código.
+Este documento describe qué datos trata la aplicación. Está escrito para tres lectores: el docente que la usa, el responsable de protección de datos de un centro, y quien quiera auditar el código.
 
 No es asesoramiento jurídico. Todo lo que se afirma aquí se puede comprobar en el código, que está bajo AGPL-3.0-or-later o EUPL-1.2.
 
 ## 1. El principio de diseño
 
-**Por defecto no sale nada del dispositivo.** Se puede grabar una animación entera, exportarla y usarla en clase sin que ningún dato llegue a ningún servidor. Subir un proyecto es una acción deliberada.
+**Todo ocurre en el dispositivo.** No hay cuentas, ni inicio de sesión, ni nube. La aplicación no tiene ningún servidor al que enviar fotos, voz ni proyectos: se puede grabar una animación entera, exportarla y usarla en clase sin conexión.
 
 ## 2. Qué datos se tratan
 
-### 2.1 Mientras se trabaja: solo en el navegador
-
-Los fotogramas, el proyecto y los ajustes viven en el almacenamiento del navegador. No se envían a ninguna parte. En concreto:
+Las fotos, la narración, los proyectos y los ajustes viven en el almacenamiento del navegador del dispositivo donde se usa la app. En concreto:
 
 | Dónde | Qué | Cuánto tiempo |
 |---|---|---|
-| IndexedDB `motion` (`src/storage.ts`) | fotogramas (imágenes de cámara o pictogramas), proyectos, pista de audio, metadatos | hasta que el usuario borra el proyecto, pulsa «Limpiar caché» o borra los datos del sitio en el navegador |
-| localStorage | ajustes (`motion_defaults`), cámara elegida (`motion_camera`), objetivo de fotos (`motion_frame_target`), bienvenida vista (`motion_welcome_dismissed`), aviso de grabación aceptado (`motion_media_consent_v1`), nivel de cuenta (`edumind_tier`) | igual |
-| sessionStorage | tokens y perfil OIDC (`name`, `preferred_username`, `email`) **solo tras iniciar sesión** | hasta cerrar la pestaña |
+| IndexedDB `motion_v1_db` (`src/storage.ts`) | fotogramas (fotos de cámara o pictogramas), proyectos y narración grabada | hasta que se borra el proyecto, se pulsa «Borrar todos los datos» o se borran los datos del sitio en el navegador |
+| localStorage | ajustes (`motion_defaults`), cámara elegida (`motion_camera`), objetivo de fotos (`motion_frame_target`), bienvenida vista (`motion_welcome_dismissed`), aviso de grabación leído (`motion_media_consent_v1`), último proyecto abierto (`motion_last_project`), cuenta atrás (`motion_countdown`), idioma (`motion_lang`) | igual |
 
-**La cámara se usa en local.** El vídeo no se transmite: se capturan fotogramas y se quedan en el dispositivo.
+**La cámara y el micrófono se usan en local.** La imagen y el sonido no se transmiten: se capturan fotogramas o se graba la narración, y se quedan en el dispositivo.
 
-Las exportaciones (WebM, ZIP, JSON/NDJSON, PDF) se descargan al dispositivo y no llevan nombres de personas.
-
-### 2.2 Si se guarda en la nube
-
-Al guardar un proyecto, el servidor almacena:
-
-| Dato | Para qué |
-|---|---|
-| Identificador de cuenta (`sub` de OIDC) | saber de quién es el proyecto |
-| Nombre del proyecto | listarlo |
-| Contenido del proyecto y número de fotogramas | poder recuperarlo |
-| Si es público | mostrarlo o no en la galería |
-| Fechas de creación y de última modificación | ordenar la lista |
-
-El esquema completo está en [`server/db.js`](server/db.js): dos tablas, `projects` y `gallery_likes`.
-
-**No se guarda nombre, apellidos, correo ni centro.** El servidor solo conoce el identificador opaco que emite Authentik.
-
-**Cuánto tiempo:** hasta que el propietario borra el proyecto desde la app (el borrado es real, `DELETE` en la base de datos, [`server/index.js`](server/index.js)). No hay purga automática. Ten en cuenta que los fotogramas son fotos de cámara y pueden contener caras: un proyecto marcado como público se sirve sin autenticación en la galería; no lo marques así si aparecen personas sin su permiso.
-
-### 2.3 La galería
-
-Un proyecto solo aparece en la galería si alguien lo marca como público, y se puede volver a privado en cualquier momento. Los «me gusta» guardan qué cuenta ha dado el «me gusta» a qué proyecto, para no contarlos dos veces.
+**Las descargas las controla quien usa la app.** El vídeo, el ZIP de fotos, las plantillas de juguetes ópticos y el archivo de proyecto se descargan al dispositivo. Ten en cuenta que el archivo de proyecto contiene todas las fotos y la narración: quien lo reciba puede verlas y oírla.
 
 ## 3. Analítica y cargas de terceros
 
-**No hay analítica**: ni Matomo, ni Google Analytics, ni píxeles, ni contadores de ningún tipo (retirado en la versión 3.0.1). La tipografía Inter se sirve desde el propio sitio (`public/fonts/inter`), no desde Google Fonts. Al abrir la app, el navegador solo habla con el dominio que la sirve.
+**No hay analítica**: ni Matomo, ni Google Analytics, ni píxeles, ni contadores de ningún tipo. Las tipografías se sirven desde el propio sitio (`public/fonts/edumind`), no desde Google Fonts. Al abrir la app, el navegador solo habla con el dominio que la sirve.
 
-La app se comunica con otros dominios **únicamente cuando el usuario lo pide**:
+La app se comunica con otro dominio en **un único caso, y solo si el usuario lo pide**:
 
 | Dominio | Cuándo | Qué se envía |
 |---|---|---|
 | `api.arasaac.org`, `static.arasaac.org` | al marcar «Buscar en ARASAAC online» en el selector de pictogramas | el término buscado; la petición lleva, como toda petición HTTP, la IP y el user-agent |
-| `auth.edumind.es` (Authentik) | al pulsar «Iniciar sesión» | flujo OIDC; Motion nunca ve la contraseña |
-| API de proyectos (`VITE_API_URL`, en la instancia de EDUmind `motion.edumind.es/motion-api`) | al guardar en la nube, abrir la galería o dar «me gusta», con sesión iniciada | lo descrito en 2.2 |
 
-## 4. Autenticación
+## 4. Cómo borrar los datos
 
-Se delega en **Authentik**, por OIDC. Motion nunca ve la contraseña: recibe un token y lo verifica contra el JWKS del proveedor ([`server/auth.js`](server/auth.js)).
+- **Una foto**: tócala en la tira y pulsa «Borrar»; mientras no se cierre la app se puede recuperar con «Deshacer».
+- **Un proyecto**: «Vaciar este proyecto» (en «Más herramientas») borra las fotos y la narración del proyecto abierto. Desde «Mis proyectos» se borra cualquier otro, con su narración.
+- **Todo**: «Borrar todos los datos» (en «Más herramientas») elimina todos los proyectos, sus fotos y narraciones, y los ajustes guardados en ese dispositivo.
+- También se borra todo al eliminar los datos del sitio desde el navegador o al desinstalar la app.
 
-## 5. Quién es responsable de qué
+El borrado es real: los datos se eliminan de la base de datos del navegador, no se marcan como ocultos.
 
-- **De la instancia de EDUmind** responde EDUmind® — Luis Vilela Acuña.
-- **Si despliegas tu propia instancia**, el responsable del tratamiento eres tú o tu centro. Revisa la sección 7 antes.
+## 5. Versiones anteriores: cuentas y nube
 
-## 6. Ejercicio de derechos
+Hasta la versión 3.0.1 la aplicación permitía iniciar sesión (Authentik, por OIDC) y subir proyectos a un servidor. **A partir de la versión 4.0.0 esa función no existe**: la app no puede subir proyectos ni leer los que se subieron.
 
-Sobre la instancia de EDUmind, escribe a **contacto@edumind.es**. Un proyecto se puede borrar desde la propia aplicación, y el borrado es efectivo en la base de datos, no un marcado.
+- El código de aquel servidor se conserva en [`server/`](server/) como referencia. Guardaba, por cada proyecto subido: un identificador opaco de la cuenta, el nombre del proyecto, su contenido, si era público y las fechas de creación y modificación. No guardaba nombre, apellidos, correo ni centro.
+- Al abrir la versión actual en un navegador que usó una anterior, se eliminan los restos de la sesión que pudieran quedar en él.
+- Si subiste algún proyecto a la instancia de EDUmind con una versión anterior y quieres que se borre, escribe a **contacto@edumind.es**.
 
-## 7. Si despliegas tu propia instancia
+## 6. Quién es responsable de qué
 
-1. Configura tu propio proveedor OIDC en `server/.env` y en `.env.local` (variables `VITE_OIDC_*`); los valores de ejemplo apuntan al de EDUmind. Si no quieres nube ni galería, no definas `VITE_API_URL`.
-2. Si añades analítica, documéntala aquí: esta app se distribuye sin ninguna.
-3. Restringe `CORS_ORIGINS` a tu dominio.
-4. Pon la base de datos SQLite fuera del directorio servido por el servidor web y con copia de seguridad.
-5. Sirve todo por HTTPS: la cámara y el service worker no funcionan por HTTP salvo en `localhost`.
+- **EDUmind no recibe datos de quien usa la app**: no hay nada que se le envíe. Lo que se graba queda bajo el control de quien usa el dispositivo.
+- **En un centro educativo**, las fotos y grabaciones en las que aparece alumnado se rigen por las normas y autorizaciones del propio centro, igual que cualquier otra foto o vídeo que se haga en clase. La app lo recuerda antes de la primera grabación de voz o vídeo.
+
+## 7. Si publicas tu propia copia
+
+1. El resultado de `npm run build` es estático: sirve con cualquier servidor web. No hace falta base de datos ni variables de entorno.
+2. Sírvelo por HTTPS: la cámara y el service worker no funcionan por HTTP salvo en `localhost`.
+3. Si añades analítica o cualquier servicio externo, documéntalo aquí: esta app se distribuye sin ninguno.
 
 ## Contacto
 

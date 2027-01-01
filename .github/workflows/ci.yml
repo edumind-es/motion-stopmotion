@@ -53,6 +53,30 @@ jobs:
           done
           curl -sf http://127.0.0.1:3299/health
 
+  # La app entera en un Chromium real, contra el paquete compilado: fotos,
+  # herramientas, vídeo, juguetes ópticos, uso sin conexión y accesibilidad.
+  navegador:
+    name: Pruebas en navegador
+    needs: web
+    # Versión fija: playwright-core 1.58.2 no instala Chromium en Ubuntu 26.04.
+    # Al subir Playwright, revisarlo.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      # ffprobe (viene con ffmpeg) abre el vídeo que saca la app para comprobarlo
+      - name: Instalar Chromium y ffprobe
+        run: |
+          npx playwright-core install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Pruebas en navegador
+        run: npm run test:e2e
+
   seguridad:
     name: Seguridad (lo que viaja al navegador)
     runs-on: ubuntu-latest

@@ -1,495 +1,212 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Guía Motion EDUmind — Alumnado</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion · Guía para el alumnado</title>
+<meta name="description" content="Cómo hacer una animación foto a foto con Motion. Guía para el alumnado de Primaria, lista para imprimir.">
+<meta name="author" content="EDUmind® · Luis Vilela Acuña">
 <style>
-  :root {
-    --mint: #3ddad7;
-    --sky: #3c7dff;
-    --vio: #a963ff;
-    --ink: #f5fbff;
-    --bg: #040614;
-    --card: rgba(13, 22, 38, 0.95);
-    --line: rgba(90, 126, 181, 0.3);
-  }
+/*
+ * Copyright (C) 2024-2026 Luis Vilela Acuña <contacto@edumind.es>
+ * SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+ *
+ * Guía del alumnado, en modo EDUmind-Alumno: la usa el propio alumnado, en
+ * la pizarra digital, en la tableta o impresa. Archivo único, sin scripts.
+ */
+@font-face { font-family: 'Fraunces'; src: url('/fonts/edumind/Fraunces.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Space Grotesk'; src: url('/fonts/edumind/SpaceGrotesk.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --paper: #fafbfc; --paper-2: #f1f4f8; --card: #ffffff;
+  --ink: #0f172a; --ink-2: #334155; --line: #cbd5e1;
+  --m-fisico: #10b981; --m-mental: #3b82f6; --m-mental-strong: #2563eb;
+  --m-emocional: #f59e0b; --m-social: #ec4899; --m-interior: #8b5cf6;
+  --radius: 20px; --radius-sm: 12px; --radius-pill: 999px;
+  --shadow: 0 4px 20px rgba(15, 23, 42, .08);
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.125rem/1.5 var(--font-body); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ol, ul { margin: 0; }
+:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+svg.icon { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
-  body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: radial-gradient(1200px 500px at 10% -10%, rgba(77,148,255,0.15), transparent 65%),
-                radial-gradient(900px 500px at 90% -20%, rgba(164,99,255,0.12), transparent 65%),
-                #040614;
-    color: var(--ink);
-    min-height: 100vh;
-    padding: 24px 16px 48px;
-    -webkit-font-smoothing: antialiased;
-  }
+.worlds { display: grid; grid-template-columns: repeat(5, 1fr); height: 8px; }
+.worlds i:nth-child(1) { background: var(--m-emocional); } .worlds i:nth-child(2) { background: var(--m-social); }
+.worlds i:nth-child(3) { background: var(--m-fisico); } .worlds i:nth-child(4) { background: var(--m-mental); }
+.worlds i:nth-child(5) { background: var(--m-interior); }
 
-  /* ─── Cabecera ─── */
-  .header {
-    text-align: center;
-    margin-bottom: 32px;
-  }
-  .header__logo {
-    font-size: 48px;
-    display: block;
-    margin-bottom: 8px;
-  }
-  .header__title {
-    font-size: clamp(22px, 5vw, 36px);
-    font-weight: 800;
-    background: linear-gradient(135deg, var(--mint), var(--sky));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  .header__sub {
-    font-size: 15px;
-    color: rgba(245,251,255,0.6);
-    margin-top: 6px;
-  }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+.hero { padding: 36px 0 8px; }
+.hero__kicker { font-weight: 700; font-size: .9375rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.hero h1 { margin-top: 6px; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.05; }
+.hero p { margin-top: 12px; max-width: 46ch; font-size: 1.25rem; color: var(--ink-2); }
 
-  /* ─── Grid de pasos ─── */
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 16px;
-    max-width: 900px;
-    margin: 0 auto 36px;
-  }
+h2 { margin: 44px 0 16px; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.15; }
 
-  .step {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    padding: 22px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    position: relative;
-    overflow: hidden;
-  }
+/* Pasos */
+.steps { display: grid; gap: 14px; padding: 0; list-style: none; counter-reset: paso; }
+.step { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; padding: 18px 20px; border: 1px solid var(--line); border-top: 6px solid var(--world); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); counter-increment: paso; break-inside: avoid; }
+.step::before { content: counter(paso); display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--world); color: var(--ink); font: 700 1.75rem/1 var(--font-display); }
+.step h3 { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.2; }
+.step p { margin-top: 4px; color: var(--ink-2); }
+.step .icon { font-size: 3.25rem; color: var(--ink); }
+.tip { display: inline-block; margin-top: 10px; padding: 4px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--paper-2); font-size: 1rem; font-weight: 700; }
 
-  .step::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 3px;
-  }
+/* Botones, dibujados como en la app */
+.buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+.button-card { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 16px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); break-inside: avoid; }
+.key { display: grid; place-content: center; justify-items: center; gap: 4px; width: 96px; height: 88px; border-radius: var(--radius-sm); font-weight: 700; font-size: 1rem; }
+.key .icon { font-size: 2.25rem; }
+.key--photo { background: var(--m-fisico); }
+.key--play { background: var(--m-mental-strong); color: #fff; }
+.key--plain { border: 2px solid #64748b; background: var(--card); }
+.key--finish { background: var(--m-emocional); }
+.button-card b { display: block; font-family: var(--font-display); font-size: 1.25rem; }
+.button-card span { color: var(--ink-2); font-size: 1rem; }
 
-  .step--green::before  { background: linear-gradient(90deg, #21d1b1, #3ddad7); }
-  .step--blue::before   { background: linear-gradient(90deg, #3c7dff, #5abdfd); }
-  .step--yellow::before { background: linear-gradient(90deg, #f0b429, #f7d070); }
-  .step--red::before    { background: linear-gradient(90deg, #ff7b7b, #ff9f9f); }
-  .step--purple::before { background: linear-gradient(90deg, #a963ff, #c99aff); }
+.panel { padding: 22px 24px; border-radius: var(--radius); background: var(--paper-2); break-inside: avoid; }
+.panel p + p { margin-top: 10px; }
+.big-fact { margin-top: 14px; padding: 14px 18px; border-radius: var(--radius-sm); background: var(--card); border: 1px solid var(--line); font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; text-align: center; }
 
-  .step__num {
-    width: 36px; height: 36px;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 16px;
-    flex-shrink: 0;
-  }
-  .step--green  .step__num { background: rgba(33,209,177,0.18); color: #3ddad7; }
-  .step--blue   .step__num { background: rgba(60,125,255,0.18); color: #5abdfd; }
-  .step--yellow .step__num { background: rgba(240,180,41,0.18); color: #f0b429; }
-  .step--red    .step__num { background: rgba(255,123,123,0.18); color: #ff9f9f; }
-  .step--purple .step__num { background: rgba(169,99,255,0.18); color: #c99aff; }
+.outputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.output { padding: 18px; border: 1px solid var(--line); border-top: 6px solid var(--world); border-radius: var(--radius); background: var(--card); break-inside: avoid; }
+.output .icon { font-size: 2.75rem; color: var(--ink); }
+.output b { display: block; margin-top: 4px; font-family: var(--font-display); font-size: 1.375rem; }
+.output span { color: var(--ink-2); font-size: 1rem; }
 
-  .step__header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
+.rules { display: grid; gap: 10px; padding: 0; list-style: none; counter-reset: regla; }
+.rules li { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); counter-increment: regla; break-inside: avoid; }
+.rules li::before { content: counter(regla); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; }
+.rules b { display: block; }
+.rules span { color: var(--ink-2); }
 
-  .step__icon {
-    font-size: 32px;
-    line-height: 1;
-  }
+footer { margin-top: 56px; }
+.foot { padding: 22px 0 30px; color: var(--ink-2); font-size: .9375rem; }
+.foot b { color: var(--ink); }
 
-  .step__title {
-    font-size: 17px;
-    font-weight: 700;
-    line-height: 1.2;
-  }
-
-  .step__body {
-    font-size: 14px;
-    color: rgba(245,251,255,0.75);
-    line-height: 1.6;
-  }
-
-  .step__tip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(61,218,215,0.1);
-    border: 1px solid rgba(61,218,215,0.25);
-    border-radius: 999px;
-    padding: 4px 12px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--mint);
-    margin-top: 4px;
-    align-self: flex-start;
-  }
-
-  /* ─── Sección botones grandes ─── */
-  .buttons-section {
-    max-width: 900px;
-    margin: 0 auto 36px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    padding: 24px 20px;
-  }
-
-  .buttons-section__title {
-    font-size: 18px;
-    font-weight: 700;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .btns-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 12px;
-  }
-
-  .btn-card {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 14px;
-    padding: 16px 14px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    text-align: center;
-  }
-
-  .btn-card__emoji {
-    font-size: 36px;
-    line-height: 1;
-  }
-
-  .btn-card__name {
-    font-size: 15px;
-    font-weight: 700;
-  }
-
-  .btn-card__desc {
-    font-size: 12px;
-    color: rgba(245,251,255,0.6);
-    line-height: 1.4;
-  }
-
-  /* ─── Sección semáforo ─── */
-  .semaphore-section {
-    max-width: 900px;
-    margin: 0 auto 36px;
-  }
-
-  .semaphore-section__title {
-    font-size: 18px;
-    font-weight: 700;
-    margin-bottom: 12px;
-    text-align: center;
-  }
-
-  .semaphore-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-  }
-
-  .sem-card {
-    border-radius: 16px;
-    padding: 18px 14px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
-  .sem-card--red    { background: rgba(255,123,123,0.12); border: 1px solid rgba(255,123,123,0.3); }
-  .sem-card--yellow { background: rgba(240,180,41,0.12);  border: 1px solid rgba(240,180,41,0.3); }
-  .sem-card--green  { background: rgba(0,201,167,0.12);   border: 1px solid rgba(0,201,167,0.3); }
-
-  .sem-card__dot { font-size: 40px; }
-  .sem-card__msg { font-size: 13px; font-weight: 600; line-height: 1.4; }
-
-  /* ─── Reglas de oro ─── */
-  .rules {
-    max-width: 900px;
-    margin: 0 auto 36px;
-    background: linear-gradient(135deg, rgba(169,99,255,0.1), rgba(60,125,255,0.08));
-    border: 1px solid rgba(169,99,255,0.25);
-    border-radius: 20px;
-    padding: 24px 20px;
-  }
-
-  .rules__title {
-    font-size: 18px;
-    font-weight: 700;
-    margin-bottom: 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .rules__list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .rules__list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 14px;
-    line-height: 1.5;
-  }
-
-  .rules__list li::before {
-    content: '⭐';
-    flex-shrink: 0;
-    margin-top: 1px;
-  }
-
-  /* ─── Footer ─── */
-  .footer {
-    text-align: center;
-    font-size: 12px;
-    color: rgba(245,251,255,0.35);
-    margin-top: 24px;
-  }
-
-  /* ─── Print ─── */
-  @media print {
-    body {
-      background: white;
-      color: #111;
-    }
-    .step, .buttons-section, .rules, .sem-card {
-      background: #f5f5f5 !important;
-      border-color: #ccc !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    .header__title {
-      -webkit-text-fill-color: #333;
-      color: #333;
-    }
-  }
-
-  /* ─── Responsive ─── */
-  @media (max-width: 480px) {
-    .semaphore-grid {
-      grid-template-columns: 1fr;
-    }
-    .btns-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
+@media (max-width: 620px) {
+  .step { grid-template-columns: auto 1fr; }
+  .step .icon { display: none; }
+}
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff; font-size: 11.5pt; }
+  .step, .button-card, .output, .rules li { box-shadow: none; }
+  h2 { margin-top: 22pt; break-after: avoid; }
+  .hero { padding-top: 12pt; }
+  .buttons { grid-template-columns: 1fr 1fr; gap: 8pt; }
+  .outputs { grid-template-columns: repeat(3, 1fr); gap: 8pt; }
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; }
+  footer { break-inside: avoid; }
+}
 </style>
 </head>
 <body>
 
-<header class="header">
-  <span class="header__logo">🎬</span>
-  <h1 class="header__title">Motion EDUmind — Modo Aula</h1>
-  <p class="header__sub">Guía de uso para el alumnado · 1.º y 3.º de Primaria</p>
-</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-tablet" viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="34" rx="5"/><path d="M24 56h16M32 48v8"/></symbol>
+  <symbol id="i-scene" viewBox="0 0 64 64"><circle cx="22" cy="24" r="8"/><path d="M14 54l8-22 8 22M36 54V34l14-6v26M8 54h48"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 64 64"><path d="M8 22h10l5-7h18l5 7h10v28H8z"/><circle cx="32" cy="35" r="9"/></symbol>
+  <symbol id="i-ghost" viewBox="0 0 64 64"><circle cx="24" cy="32" r="14" stroke-dasharray="4 5"/><circle cx="40" cy="32" r="14"/><path d="M52 12l4-4M56 16h4M48 8V4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 64 64"><path d="M22 14l28 18-28 18z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 64 64"><path d="M24 14L10 26l14 12"/><path d="M10 26h26a16 16 0 010 32H24"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 64 64"><path d="M40 14l14 12-14 12"/><path d="M54 26H28a16 16 0 000 32h12"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 64 64"><path d="M14 56V10"/><path d="M14 12h34l-8 11 8 11H14"/></symbol>
+  <symbol id="i-tools" viewBox="0 0 64 64"><path d="M10 18h44M10 32h44M10 46h44"/><circle cx="24" cy="18" r="5" fill="#fff"/><circle cx="42" cy="32" r="5" fill="#fff"/><circle cx="20" cy="46" r="5" fill="#fff"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 64 64"><path d="M8 16h18l6 7h24v27H8z"/></symbol>
+  <symbol id="i-film" viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="36" rx="5"/><path d="M27 24l13 8-13 8z"/></symbol>
+  <symbol id="i-disc" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24"/><circle cx="32" cy="32" r="3"/><path d="M32 8v8M32 48v8M8 32h8M48 32h8M15 15l6 6M43 43l6 6M49 15l-6 6M21 43l-6 6"/></symbol>
+  <symbol id="i-save" viewBox="0 0 64 64"><path d="M32 8v30M20 28l12 12 12-12"/><path d="M10 44v10h44V44"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 64 64"><path d="M12 18h40M24 18v-6h16v6M18 18l3 36h22l3-36"/></symbol>
+</svg>
 
-<!-- PASOS -->
-<section class="steps">
+<div class="worlds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 
-  <div class="step step--green">
-    <div class="step__header">
-      <div class="step__num">1</div>
-      <span class="step__icon">📱</span>
-      <h2 class="step__title">Abre la app</h2>
-    </div>
-    <p class="step__body">
-      Abre el navegador y ve a la dirección que te diga el maestro/a.
-      Pulsa <strong>Modo Aula</strong> en la pantalla de inicio.
-    </p>
-    <span class="step__tip">💡 Elige siempre "Modo Aula"</span>
+<main class="wrap">
+  <header class="hero">
+    <p class="hero__kicker">Motion · Guía para el alumnado</p>
+    <h1>Haz tu propia animación</h1>
+    <p>Una animación son muchas fotos seguidas. En cada foto mueves tu objeto un poquito, y al verlas deprisa parece que se mueve solo.</p>
+  </header>
+
+  <h2>Siete pasos</h2>
+  <ol class="steps">
+    <li class="step" style="--world: var(--m-interior)">
+      <div><h3>Coloca la tableta</h3><p>Ponla en un sitio donde no se mueva y deja que la cámara mire a tu mesa.</p><p class="tip">La tableta, quieta todo el rato</p></div>
+      <svg class="icon" aria-hidden="true"><use href="#i-tablet"/></svg>
+    </li>
+    <li class="step" style="--world: var(--m-social)">
+      <div><h3>Prepara tu escena</h3><p>Coloca delante de la cámara lo que quieres animar: un muñeco, plastilina, un dibujo recortado.</p></div>
+      <svg class="icon" aria-hidden="true"><use href="#i-scene"/></svg>
+    </li>
+    <li class="step" style="--world: var(--m-fisico)">
+      <div><h3>Haz una foto</h3><p>Pulsa el botón verde <b>Foto</b>. Oirás un clic y verás cuántas fotos llevas.</p></div>
+      <svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg>
+    </li>
+    <li class="step" style="--world: var(--m-mental)">
+      <div><h3>Mueve un poquito y haz otra</h3><p>Verás la foto anterior un poco transparente, como un fantasma. Te enseña cuánto has movido tu objeto.</p><p class="tip">Cambios pequeños, movimiento suave</p></div>
+      <svg class="icon" aria-hidden="true"><use href="#i-ghost"/></svg>
+    </li>
+    <li class="step" style="--world: var(--m-mental)">
+      <div><h3>Mira cómo queda</h3><p>Pulsa el botón azul <b>Ver</b>. Tus fotos pasan una detrás de otra, sin parar. Para volver a la cámara, pulsa <b>Parar</b>.</p></div>
+      <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
+    </li>
+    <li class="step" style="--world: var(--m-emocional)">
+      <div><h3>¿Te has equivocado?</h3><p><b>Deshacer</b> quita la última foto. Para quitar otra, tócala en la tira de abajo y pulsa <b>Borrar</b>.</p><p class="tip">Equivocarse no pasa nada: se arregla</p></div>
+      <svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>
+    </li>
+    <li class="step" style="--world: var(--m-emocional)">
+      <div><h3>Termina</h3><p>Cuando te guste, pulsa el botón naranja <b>Terminar</b> y elige qué hacer con tu animación.</p></div>
+      <svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>
+    </li>
+  </ol>
+
+  <h2>Los botones</h2>
+  <div class="buttons">
+    <div class="button-card"><div class="key key--photo"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg>Foto</div><div><b>Foto</b><span>Hace una foto. Es el que más vas a usar.</span></div></div>
+    <div class="button-card"><div class="key key--play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Ver</div><div><b>Ver</b><span>Enseña la animación. Mientras se ve, el botón dice «Parar».</span></div></div>
+    <div class="button-card"><div class="key key--plain"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Deshacer</div><div><b>Deshacer</b><span>Vuelve un paso atrás: quita la última foto o recupera la que acabas de borrar.</span></div></div>
+    <div class="button-card"><div class="key key--plain"><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg>Rehacer</div><div><b>Rehacer</b><span>Aparece después de deshacer, por si te arrepientes.</span></div></div>
+    <div class="button-card"><div class="key key--finish"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>Terminar</div><div><b>Terminar</b><span>Para sacar un vídeo, un juguete óptico o guardar tu trabajo.</span></div></div>
+    <div class="button-card"><div class="key key--plain"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>Proyectos</div><div><b>Mis proyectos</b><span>Arriba a la izquierda, con el nombre de tu animación. Para empezar otra o abrir una que ya tienes.</span></div></div>
+    <div class="button-card"><div class="key key--plain"><svg class="icon" aria-hidden="true"><use href="#i-tools"/></svg>Más</div><div><b>Más herramientas</b><span>Arriba a la derecha. Tiene muchas cosas: pide ayuda a tu profe la primera vez.</span></div></div>
   </div>
 
-  <div class="step step--blue">
-    <div class="step__header">
-      <div class="step__num">2</div>
-      <span class="step__icon">🪆</span>
-      <h2 class="step__title">Prepara tu escena</h2>
-    </div>
-    <p class="step__body">
-      Coloca lo que quieres animar delante de la cámara.
-      ¡No muevas la tablet mientras grabas!
-      Cambia solo un poco la posición del objeto entre cada foto.
-    </p>
-    <span class="step__tip">🔑 Cambios pequeños = animación suave</span>
+  <h2>La tira de fotos</h2>
+  <div class="panel">
+    <p>Abajo del todo están tus fotos, en orden, cada una con su número.</p>
+    <p><b>Toca una foto</b> y la verás en grande. A su lado aparecen cuatro botones: <b>Antes</b> y <b>Después</b> la cambian de sitio, <b>Repetir</b> hace una copia y <b>Borrar</b> la quita.</p>
+    <p>Para seguir haciendo fotos, pulsa <b>Volver a la cámara</b>.</p>
+    <p class="big-fact">6 fotos = 1 segundo de animación</p>
   </div>
 
-  <div class="step step--yellow">
-    <div class="step__header">
-      <div class="step__num">3</div>
-      <span class="step__icon">📸</span>
-      <h2 class="step__title">Haz fotos</h2>
-    </div>
-    <p class="step__body">
-      Pulsa el botón grande <strong>📸</strong> para capturar cada fotograma.
-      La pantalla parpadeará cada vez que captures una foto correctamente.
-    </p>
-    <span class="step__tip">✨ ¿Sientes la vibración? ¡Bien capturado!</span>
+  <h2>Cuando pulsas «Terminar»</h2>
+  <div class="outputs">
+    <div class="output" style="--world: var(--m-mental)"><svg class="icon" aria-hidden="true"><use href="#i-film"/></svg><b>Vídeo</b><span>Para verla en cualquier tableta u ordenador y enseñarla en clase.</span></div>
+    <div class="output" style="--world: var(--m-fisico)"><svg class="icon" aria-hidden="true"><use href="#i-disc"/></svg><b>Juguetes ópticos</b><span>Una plantilla para imprimir, recortar y montar. Tu animación se mueve en tus manos, sin pantalla.</span></div>
+    <div class="output" style="--world: var(--m-interior)"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><b>Guardar en un archivo</b><span>Para seguir otro día o en otra tableta.</span></div>
   </div>
 
-  <div class="step step--blue">
-    <div class="step__header">
-      <div class="step__num">4</div>
-      <span class="step__icon">👁️</span>
-      <h2 class="step__title">Usa el fantasma</h2>
-    </div>
-    <p class="step__body">
-      Verás una imagen borrosa de la foto anterior. Es el <strong>"onion" o fantasma</strong>.
-      Te ayuda a saber cuánto has movido el objeto.
-      Si apenas cambia, mueve un poco más.
-    </p>
-    <span class="step__tip">👻 El fantasma es tu guía</span>
+  <h2>Las reglas de oro</h2>
+  <ol class="rules">
+    <li><div><b>No muevas la tableta.</b><span>Si se mueve, toda la imagen da un salto.</span></div></li>
+    <li><div><b>Mueve solo tu objeto, y muy poquito.</b><span>Si lo mueves mucho, parecerá que va a saltos.</span></div></li>
+    <li><div><b>Mira el fantasma de la foto anterior.</b><span>Te dice cuánto has movido el objeto.</span></div></li>
+    <li><div><b>Que no cambie la luz.</b><span>No tapes la ventana ni te pongas delante de la lámpara.</span></div></li>
+    <li><div><b>Saca las manos antes de la foto.</b><span>Si no, saldrán en la animación.</span></div></li>
+    <li><div><b>Ten paciencia.</b><span>Cinco segundos de animación son 30 fotos. Merece la pena.</span></div></li>
+  </ol>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p><b>EDUmind® · Luis Vilela Acuña</b></p>
+    <p>Motion es software libre. Todo lo que haces se queda en tu tableta: no hay cuentas y no se envía nada a ningún sitio.</p>
   </div>
-
-  <div class="step step--green">
-    <div class="step__header">
-      <div class="step__num">5</div>
-      <span class="step__icon">▶️</span>
-      <h2 class="step__title">Reproduce</h2>
-    </div>
-    <p class="step__body">
-      Cuando tengas varias fotos, pulsa <strong>▶️</strong> para ver tu animación.
-      Si quieres repetirla en bucle, solo pulsa de nuevo.
-    </p>
-    <span class="step__tip">🎉 ¡Ya tienes una animación!</span>
-  </div>
-
-  <div class="step step--red">
-    <div class="step__header">
-      <div class="step__num">6</div>
-      <span class="step__icon">⏪</span>
-      <h2 class="step__title">¿Te equivocaste?</h2>
-    </div>
-    <p class="step__body">
-      Si una foto salió mal, pulsa <strong>⏪</strong> para deshacer la última captura.
-      También puedes pulsar <strong>🗑️</strong> para borrar solo la última foto.
-    </p>
-    <span class="step__tip">🙌 Los errores se pueden deshacer</span>
-  </div>
-
-</section>
-
-<!-- BOTONES -->
-<section class="buttons-section">
-  <h2 class="buttons-section__title">🕹️ Los botones del modo aula</h2>
-  <div class="btns-grid">
-    <div class="btn-card">
-      <span class="btn-card__emoji">📸</span>
-      <span class="btn-card__name">Capturar</span>
-      <span class="btn-card__desc">Hace una foto. ¡El más importante!</span>
-    </div>
-    <div class="btn-card">
-      <span class="btn-card__emoji">▶️</span>
-      <span class="btn-card__name">Reproducir</span>
-      <span class="btn-card__desc">Ver la animación completa</span>
-    </div>
-    <div class="btn-card">
-      <span class="btn-card__emoji">⏪</span>
-      <span class="btn-card__name">Deshacer</span>
-      <span class="btn-card__desc">Quita la última foto hecha</span>
-    </div>
-    <div class="btn-card">
-      <span class="btn-card__emoji">🗑️</span>
-      <span class="btn-card__name">Borrar última</span>
-      <span class="btn-card__desc">Elimina solo la foto seleccionada</span>
-    </div>
-    <div class="btn-card">
-      <span class="btn-card__emoji">🔄</span>
-      <span class="btn-card__name">Girar cámara</span>
-      <span class="btn-card__desc">Si la imagen sale del revés</span>
-    </div>
-    <div class="btn-card">
-      <span class="btn-card__emoji">🪞</span>
-      <span class="btn-card__name">Espejo</span>
-      <span class="btn-card__desc">Si la imagen está espejada</span>
-    </div>
-    <div class="btn-card">
-      <span class="btn-card__emoji">3s / 5s / 10s</span>
-      <span class="btn-card__name">Auto-captura</span>
-      <span class="btn-card__desc">Hace fotos automáticas sin pulsar</span>
-    </div>
-    <div class="btn-card">
-      <span class="btn-card__emoji">Stop</span>
-      <span class="btn-card__name">Detener</span>
-      <span class="btn-card__desc">Para la auto-captura</span>
-    </div>
-  </div>
-</section>
-
-<!-- SEMÁFORO -->
-<section class="semaphore-section">
-  <h2 class="semaphore-section__title">🚦 El semáforo de progreso</h2>
-  <div class="semaphore-grid">
-    <div class="sem-card sem-card--red">
-      <span class="sem-card__dot">🔴</span>
-      <p class="sem-card__msg">Necesitas más fotos para el primer segundo</p>
-    </div>
-    <div class="sem-card sem-card--yellow">
-      <span class="sem-card__dot">🟡</span>
-      <p class="sem-card__msg">¡Buen ritmo! Ya tienes material para probar</p>
-    </div>
-    <div class="sem-card sem-card--green">
-      <span class="sem-card__dot">🟢</span>
-      <p class="sem-card__msg">¡Listo para reproducir y compartir!</p>
-    </div>
-  </div>
-</section>
-
-<!-- TIRA DE PELÍCULA -->
-<section class="buttons-section" style="margin-bottom:36px;">
-  <h2 class="buttons-section__title">🎞️ La tira de película</h2>
-  <p style="font-size:14px; color:rgba(245,251,255,0.75); line-height:1.6;">
-    En la parte inferior de la pantalla verás una tira con todas tus fotos, como un carrete de cine.
-    Puedes pulsar en cualquier foto para seleccionarla. La foto seleccionada tiene un borde azul brillante.
-    Cuantas más fotos tengas, más larga será tu animación.
-  </p>
-  <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
-    <span style="background:rgba(61,218,215,0.12); border:1px solid rgba(61,218,215,0.3); border-radius:12px; padding:6px 14px; font-size:13px; font-weight:600; color:#3ddad7;">6 fotos = 1 segundo de animación (a 6 FPS)</span>
-    <span style="background:rgba(60,125,255,0.12); border:1px solid rgba(60,125,255,0.3); border-radius:12px; padding:6px 14px; font-size:13px; font-weight:600; color:#5abdfd;">Cuanto menos muevas el objeto entre foto y foto → más fluida la animación</span>
-  </div>
-</section>
-
-<!-- REGLAS DE ORO -->
-<section class="rules">
-  <h2 class="rules__title">🏅 Las reglas de oro del stop-motion</h2>
-  <ul class="rules__list">
-    <li><strong>No muevas la tablet.</strong> Colócala en una mesa y no la toques mientras haces fotos.</li>
-    <li><strong>Mueve solo el objeto, un poquito a la vez.</strong> Si mueves demasiado, la animación parecerá que da saltos.</li>
-    <li><strong>Usa el "fantasma" (onion skin).</strong> Te dice exactamente cuánto has movido el objeto desde la foto anterior.</li>
-    <li><strong>La luz no debe cambiar.</strong> No tapes la ventana ni enciendas otras luces mientras grabas.</li>
-    <li><strong>Ten paciencia.</strong> Una animación de 5 segundos necesita 30 fotos a 6 FPS. ¡Vale la pena!</li>
-    <li><strong>Si te equivocas, no pasa nada.</strong> Usa el botón ⏪ para deshacer. Siempre puedes repetir.</li>
-  </ul>
-</section>
-
-<footer class="footer">
-  Motion EDUmind · Luis Vilela Acuña · Guía para alumnado de 1.º y 3.º de Primaria
+  <div class="worlds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 </footer>
 
 </body>

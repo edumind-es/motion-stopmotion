@@ -1,66 +1,85 @@
-# Cómo colaborar en Motion
+# Cómo colaborar
 
-Gracias por acercarte. Este proyecto nace en un aula de Educación Física y crece con la gente que lo usa.
+Motion es software libre pensado para el aula. Cualquier ayuda es
+bienvenida, y la mayor parte no requiere programar. Todo el proyecto está en español; se
+puede escribir también en galego.
 
-**Todo el proyecto —código, comentarios, commits e issues— está en español.** Es una decisión deliberada: quien enseña en España debe poder leer el código que usa en clase.
+## Sin programar
 
-## Se puede colaborar sin programar
+- **Contar cómo te ha ido en clase.** Qué curso, qué dispositivos, qué funcionó y qué no.
+  Es lo que más ayuda.
+- **Avisar de un fallo.** Abre un issue diciendo qué hiciste, qué esperabas y qué pasó, y
+  con qué dispositivo y navegador. Una captura vale mucho. No adjuntes fotos ni vídeos en
+  los que se vea o se oiga a alumnado.
+- **Revisar los textos.** Los que ve el alumnado tienen que entenderse en 1.º de Primaria.
+  El galego está pendiente de revisión por hablantes: `src/locales/gl.ts`.
+- **Montar los juguetes ópticos** e indicar qué plantilla, qué papel y qué salió mal.
+- **Traducir.** Copia `src/locales/es.ts`, tradúcelo y cuéntalo en un issue.
 
-Es la vía más valiosa y la más escasa. No necesitas saber programar para:
+Los fallos de seguridad o privacidad no van en un issue público: ver
+[SECURITY.md](SECURITY.md).
 
-- **Contar cómo te ha ido en clase.** Qué funcionó, qué estorbó, qué esperabas que hiciera y no hacía. Abre un issue con la plantilla *Propuesta*.
-- **Reportar un fallo.** Con lo que hiciste, lo que pasó y lo que esperabas basta. Plantilla *Fallo*.
-- **Revisar los textos.** Erratas, lenguaje poco claro, instrucciones que no se entienden.
-- **Traducir** al gallego, catalán, euskera o inglés.
-- **Revisar la accesibilidad**: contraste, tamaños, uso con teclado, lectores de pantalla.
-
-## Montar el entorno
-
-Las instrucciones concretas están en el [README](README.md). Además, antes del primer commit:
+## Programando
 
 ```bash
-git config core.hooksPath .githooks
+npm install
+npm run dev
 ```
 
-Esto activa los ganchos del repositorio: uno rápido antes de cada commit y la tanda completa antes de cada push. También activa el guardián que impide subir secretos por accidente.
+Antes de enviar un cambio:
 
-## Flujo de trabajo
+```bash
+npx tsc --noEmit
+npm test
+npm run build
+npm run test:e2e   # necesita Chromium y ffprobe: ver scripts/e2e/README.md
+```
 
-1. Abre un issue antes de ponerte con algo grande. Evita trabajo duplicado y conversaciones tardías.
-2. Rama desde `main` con nombre descriptivo: `fix/marcador-no-actualiza`, `feat/exportar-pdf`.
-3. Commits en imperativo y en español, con tipo: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`.
-   `fix(marcador): recalcular el total al borrar un tanteo`
-4. Que pase la tanda de pruebas en local antes de abrir el PR.
-5. Abre el PR contra `main` y rellena la plantilla.
+Dónde está cada cosa: sección «Cómo modificarlo» del [README](README.md).
 
-## Un PR no se acepta si
+### Lo que no se negocia
 
-- Rompe las pruebas existentes.
-- Añade una dependencia sin justificarla en la descripción.
-- Incluye secretos, credenciales o ficheros `.env`.
-- Incluye datos reales de alumnado, aunque sean de prueba.
-- Cambia el comportamiento sin actualizar la documentación que lo describe.
-- Está escrito en un idioma distinto del español.
+Un cambio que rompa alguna de estas reglas no se acepta, por bueno que sea lo demás:
 
-## La línea roja: datos personales
+1. **Nada sale del dispositivo.** Sin cuentas, sin nube, sin analítica, sin tipografías ni
+   scripts de terceros. La única excepción es la búsqueda de pictogramas en ARASAAC, y
+   solo cuando alguien la pide.
+2. **Sin publicidad, sin funciones de pago, sin «versión Premium».**
+3. **Los proyectos ya guardados se tienen que seguir abriendo.** Si cambias cómo se guarda
+   algo, hace falta migración y una prueba que lo demuestre.
+4. **Una sola pantalla sencilla.** Lo que se añada va a «Más herramientas», no a la
+   pantalla principal.
+5. **Accesible.** Botones de 48 px como mínimo, con icono y texto, manejables con teclado y
+   con contraste suficiente. Las pruebas en navegador pasan axe-core.
 
-Este proyecto lo usan docentes con datos de menores. Cualquier cambio que amplíe qué datos se recogen, dónde se guardan o quién puede verlos **debe discutirse en un issue antes de escribir código**, y actualizar la documentación de privacidad en el mismo PR.
+### Convenciones
 
-Nunca subas datos reales de alumnado, ni siquiera como fixture. Usa nombres inventados.
+- Comentarios de código y mensajes de commit en español.
+- Los textos de la interfaz, siempre en `src/locales/es.ts` y `src/locales/gl.ts`, con las
+  mismas claves. Si no sabes galego, deja el texto en castellano y dilo en el PR.
+- Cambios pequeños y de una sola cosa. Un arreglo va con la prueba que lo habría detectado.
+- Antes de añadir una dependencia, pregunta en un issue: cada una es código ajeno que se
+  ejecuta en la tableta de un niño.
+- Material ajeno (imágenes, tipografías, pictogramas): solo con licencia libre, y anotado
+  en [CREDITS.md](CREDITS.md).
+- Cada archivo de código empieza con la cabecera de copyright y licencia que llevan los
+  demás.
 
-## Nada de secretos en el repositorio
+### Licencia de lo que aportes
 
-Ni claves, ni tokens, ni contraseñas, ni ficheros `.env`, ni volcados de base de datos. Si necesitas una variable nueva, añádela a `.env.example` con un valor de ejemplo y documenta para qué sirve.
+Lo que envíes se publica con la misma licencia doble del proyecto, AGPL-3.0-or-later o
+EUPL-1.2 a elección de quien lo reutilice (ver [LICENSE](LICENSE) y [AUTHORS](AUTHORS)).
+Envía solo trabajo tuyo o que puedas licenciar así. Puedes compartir gratis el proyecto con el nombre y el
+logotipo de EDUmind®; una versión modificada lleva los tuyos: ver [TRADEMARKS.md](TRADEMARKS.md).
 
-Si crees que has subido un secreto por error, **no abras un issue público**: escribe a contacto@edumind.es. Ver [SECURITY.md](SECURITY.md).
+### Si usas IA para programar
 
-## Licencia de lo que aportas
+Este proyecto se hace con asistencia de IA y no se esconde (README, «Hecho con IA»).
+Puedes usarla, con dos condiciones: dilo en el PR, y no envíes nada que no hayas probado
+tú. Quien firma el cambio responde de él.
 
-Al enviar un PR aceptas que tu contribución se publique bajo la licencia doble del proyecto, **AGPL-3.0-or-later** *o* **EUPL-1.2** (ver [LICENSE](LICENSE)).
+## Trato
 
-Puedes compartir gratis el proyecto con el nombre y el logo de EDUmind®. Una versión modificada
-que publiques por tu cuenta lleva los tuyos: ver [TRADEMARKS.md](TRADEMARKS.md).
+Se aplica el [código de conducta](CODE_OF_CONDUCT.md).
 
-## Dudas
-
-Abre un issue o escribe a contacto@edumind.es. No hay pregunta demasiado básica.
+Contacto: <contacto@edumind.es>
