@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion en el aula · Guía docente</title>
+<meta name="description" content="Guía docente de Motion EDUmind: cómo plantear una sesión de stop-motion en Primaria y cómo construir los cuatro juguetes ópticos imprimibles.">
+<meta name="author" content="EDUmind® · Luis Vilela Acuña">
+<style>
+/*
+ * Copyright (C) 2024-2026 Luis Vilela Acuña <contacto@edumind.es>
+ * SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+ *
+ * Guía docente en modo EDUmind-Lámina: papel, tinta, filete y retícula.
+ * Archivo único; las tipografías se sirven desde la propia app.
+ */
+@font-face { font-family: 'Archivo'; src: url('/fonts/edumind/Archivo.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('/fonts/edumind/JetBrainsMono.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }
+
+/* ===== EDUmind-Lámina v1.0 — hoja base canónica ===== */
+:root{
+  --paper:#ece9e1; --paper-2:#e4e0d6; --card:#f4f2ec;
+  --ink:#17181a; --ink-2:#3d3f42; --ink-3:#5c5a55;
+  --rule:#17181a; --hair:#c9c4b8;
+  --m-emocional:#c05f3c; --m-social:#c19a2e; --m-fisico:#7ba24f;
+  --m-mental:#6c8fb3; --m-interior:#4a5f68;
+  --ok:#4f7a3f; --alert:#b03a2e;
+  --font-display:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --font-body:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,'SF Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;border-radius:0 !important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:400 16.5px/1.55 var(--font-body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(20px,4vw,56px)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:52px;align-items:start}
+.cols > main{min-width:0}
+.aside{position:sticky;top:32px;margin-top:74px}
+
+.worlds-bar{display:grid;grid-template-columns:repeat(5,1fr);height:6px}
+.worlds-bar i:nth-child(1){background:var(--m-emocional)}
+.worlds-bar i:nth-child(2){background:var(--m-social)}
+.worlds-bar i:nth-child(3){background:var(--m-fisico)}
+.worlds-bar i:nth-child(4){background:var(--m-mental)}
+.worlds-bar i:nth-child(5){background:var(--m-interior)}
+
+.topbar{border-bottom:2px solid var(--rule);background:var(--paper)}
+.topbar .wrap{display:flex;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px}
+.mono{font:400 11px/1.4 var(--font-mono);text-transform:uppercase;letter-spacing:.14em;color:var(--ink-3)}
+.mono-ink{color:var(--ink);font-weight:500}
+
+.eyebrow{font:500 13px/1 var(--font-mono);letter-spacing:.06em;color:var(--ink-2);margin:44px 0 14px}
+h1{font-family:var(--font-display);font-weight:800;letter-spacing:-.035em;line-height:.92;
+  font-size:clamp(2.9rem,7vw,5.2rem);margin:0 0 18px;max-width:14ch}
+h1 .light{font-weight:400}
+.lede{font-size:19px;line-height:1.45;color:var(--ink-2);max-width:44ch;margin:0 0 28px}
+
+.btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;
+  font:500 12px/1 var(--font-mono);text-transform:uppercase;letter-spacing:.12em;
+  padding:17px 22px;border:2px solid var(--ink);cursor:pointer;transition:background .15s ease,color .15s ease}
+.btn:hover{background:transparent;color:var(--ink)}
+.btn-block{display:block;width:100%;text-align:center}
+.btn-line{background:transparent;color:var(--ink);margin-top:8px}
+.btn-line:hover{background:var(--ink);color:var(--paper)}
+
+.metastrip{display:flex;flex-wrap:wrap;border-top:1px solid var(--hair);margin-top:34px}
+.metastrip span{font:400 13px/1 var(--font-mono);color:var(--ink-2);padding:14px 22px 14px 0;
+  border-right:1px solid var(--hair);margin-right:22px}
+.metastrip span:last-child{border-right:0}
+
+.sec{margin:74px 0}
+.sec-head{display:flex;align-items:flex-start;gap:22px;margin-bottom:26px}
+.sec-num{font-family:var(--font-display);font-weight:800;font-size:40px;line-height:.9;
+  color:var(--ink);letter-spacing:-.03em;border-top:6px solid var(--m-mental);padding-top:8px;min-width:1.4em}
+.sec-head h2{margin:0;font-family:var(--font-display);font-weight:700;font-size:26px;
+  letter-spacing:-.02em;padding-top:12px;border-top:2px solid var(--rule);flex:1}
+.sec-lede{font-size:20px;line-height:1.45;font-weight:500;margin:0 0 26px;max-width:60ch}
+.sec p{max-width:68ch}
+
+.rules{list-style:none;margin:0 0 30px;padding:0}
+.rules li{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--hair);
+  font-size:16px;line-height:1.5}
+.rules li .dash{color:var(--ink-3);flex:none}
+
+.blabel{font:400 11px/1 var(--font-mono);text-transform:uppercase;letter-spacing:.14em;
+  color:var(--ink-3);margin:34px 0 12px}
+
+.spec{border-top:2px solid var(--rule);margin:26px 0 0}
+.spec div{padding:14px 0;border-bottom:1px solid var(--hair)}
+.spec dt{font:400 11px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.14em;color:var(--ink-3);margin-bottom:5px}
+.spec dd{margin:0;font-weight:600;font-size:16px;line-height:1.35}
+
+.note{background:var(--card);border-left:3px solid var(--c,var(--ink));padding:20px 22px;margin:26px 0;max-width:68ch}
+.note .tag{display:inline-block;border:1px solid var(--c,var(--ink));color:var(--ink);
+  font:400 10px/1 var(--font-mono);text-transform:uppercase;letter-spacing:.12em;padding:5px 8px;margin-bottom:10px}
+.note p{margin:0;color:var(--ink-2)}
+.note p + p{margin-top:10px}
+.note.alert{--c:var(--alert)}
+.note.alert .tag{color:var(--alert)}
+
+.panel{border:1px solid var(--hair);background:var(--card);padding:18px;margin-top:26px}
+.panel-head{display:flex;justify-content:space-between;border-bottom:1px solid var(--hair);padding-bottom:10px;margin-bottom:14px}
+.panel svg{display:block;width:100%;height:auto}
+.panel svg text{font:400 9px var(--font-mono);letter-spacing:.08em;fill:var(--ink)}
+.panel ul{list-style:none;margin:14px 0 0;padding:0;font-size:13.5px;line-height:1.4;color:var(--ink-2)}
+.panel li{padding:8px 0;border-top:1px solid var(--hair)}
+.panel li b{color:var(--ink)}
+
+table{width:100%;border-collapse:collapse;margin:24px 0;font-size:15px}
+caption{caption-side:top;text-align:left;font:400 11px/1.4 var(--font-mono);text-transform:uppercase;letter-spacing:.14em;color:var(--ink-3);padding-bottom:10px}
+th{background:var(--ink);color:var(--paper);font:500 11px/1.3 var(--font-mono);
+  text-transform:uppercase;letter-spacing:.1em;text-align:left;padding:12px 14px}
+td{padding:13px 14px;border-bottom:1px solid var(--hair);vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap}
+.scroll{overflow-x:auto}
+
+footer{border-top:2px solid var(--rule);margin-top:90px;padding:34px 0 0}
+footer .tm{font-size:11.5px;line-height:1.6;color:var(--ink-3);max-width:70ch;margin:14px 0 34px}
+
+@media (max-width:900px){
+  .cols{grid-template-columns:minmax(0,1fr);gap:34px}
+  .aside{position:static;margin-top:0}
+  .sec{margin:52px 0}
+  td:first-child{white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}html{scroll-behavior:auto}}
+@media print{
+  @page{size:A4;margin:16mm}
+  .aside,.topbar{position:static}
+  .aside{margin-top:0}
+  body{background:#fff;font-size:10.5pt}
+  .btn{display:none}
+  .cols{grid-template-columns:minmax(0,1fr);gap:20pt}
+  .sec{margin:26pt 0;break-inside:auto}
+  .sec-head,.note,tr,.rules li,table,.panel,footer{break-inside:avoid}
+  .sec-head,.sec-lede,.blabel,caption{break-after:avoid}
+  .scroll{overflow:visible}
+  p{orphans:3;widows:3}
+  .spec{display:grid;grid-template-columns:1fr 1fr;column-gap:20pt}
+  .panel{max-width:86mm}
+  footer{margin-top:24pt;padding-top:14pt}
+  footer .tm{margin-bottom:14pt}
+  h1{font-size:34pt}
+}
+</style>
+</head>
+<body>
+
+<div class="worlds-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+<header>
+  <div class="topbar">
+    <div class="wrap">
+      <span class="mono mono-ink">EDUmind · Guía docente</span>
+      <span class="mono">FIG. 86 — Motion</span>
+    </div>
+  </div>
+  <div class="wrap">
+  <p class="eyebrow">Stop-motion y juguetes ópticos en Primaria</p>
+  <h1>Motion <span class="light">en el aula</span></h1>
+  <p class="lede">Una sesión para que el grupo haga una animación foto a foto, y otra para sacarla de la pantalla y convertirla en un juguete que se mueve en las manos.</p>
+
+  <div class="metastrip">
+    <span>Primaria</span>
+    <span>Grupos de 3 o 4</span>
+    <span>2 sesiones</span>
+    <span>Sin cuentas · sin conexión</span>
+  </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="cols">
+    <main>
+
+      <section class="sec" id="antes">
+        <div class="sec-head"><span class="sec-num">01</span><h2>Antes de empezar</h2></div>
+        <p class="sec-lede">Motion es una página web que se instala como aplicación. Hace falta conexión la primera vez; después funciona sin ella.</p>
+
+        <p class="blabel">Preparación del dispositivo</p>
+        <ul class="rules">
+          <li><span class="dash">—</span><span>Abre Motion una vez con conexión en cada tableta y, si quieres, añádela a la pantalla de inicio desde el menú del navegador.</span></li>
+          <li><span class="dash">—</span><span>Acepta el permiso de cámara cuando el navegador lo pida. El de micrófono solo se pide si se graba una narración.</span></li>
+          <li><span class="dash">—</span><span>Los proyectos se guardan en esa tableta. Para pasarlos a otra, «Terminar» y «Guardar en un archivo».</span></li>
+          <li><span class="dash">—</span><span>La interfaz está en castellano y en galego: «Más herramientas», al final, «Idioma».</span></li>
+        </ul>
+
+        <p class="blabel">Material</p>
+        <ul class="rules">
+          <li><span class="dash">—</span><span>Una tableta por grupo y algo que la sujete quieta: un atril, un soporte o una pila de libros.</span></li>
+          <li><span class="dash">—</span><span>Lo que se vaya a animar: plastilina, muñecos, recortes, piezas de construcción, material de Educación Física en miniatura.</span></li>
+          <li><span class="dash">—</span><span>Una luz que no cambie durante la sesión. Las ventanas con nubes pasando dan parpadeos en el resultado.</span></li>
+          <li><span class="dash">—</span><span>Para los juguetes ópticos: impresora, cartulina (mejor negra), tijeras, pegamento de barra, chinchetas, lápices con goma, cordel fino y grapadora.</span></li>
+        </ul>
+
+        <div class="note">
+          <span class="tag">Privacidad</span>
+          <p>Las fotos, la narración y los proyectos no salen del dispositivo: la aplicación no tiene cuentas ni servidor al que enviarlos. Las grabaciones en las que aparezca o se oiga al alumnado se rigen por las normas y autorizaciones del centro, igual que cualquier otra foto o vídeo de clase.</p>
+        </div>
+      </section>
+
+      <section class="sec" id="sesion">
+        <div class="sec-head"><span class="sec-num">02</span><h2>Una sesión de animación</h2></div>
+        <p class="sec-lede">Cincuenta minutos bastan para una animación de tres o cuatro segundos si la idea es pequeña. Los tiempos son orientativos.</p>
+
+        <div class="scroll" tabindex="0" role="group" aria-label="Tabla; desplázala en horizontal si no cabe">
+          <table>
+            <caption>Propuesta de sesión · 50 minutos</caption>
+            <thead><tr><th scope="col">Tiempo</th><th scope="col">Qué hace el grupo</th><th scope="col">En la app</th></tr></thead>
+            <tbody>
+              <tr><td>5 min</td><td>Decide una idea que quepa en pocos segundos: algo que entra, cambia y sale.</td><td>«Mis proyectos», «Nuevo proyecto», con el nombre del grupo.</td></tr>
+              <tr><td>10 min</td><td>Monta la escena, fija la tableta y reparte tareas: quien mueve, quien dispara, quien vigila el encuadre.</td><td>Opcional: «Más herramientas», «Objetivo de fotos».</td></tr>
+              <tr><td>20 min</td><td>Hace las fotos: un cambio pequeño, manos fuera, foto. Las tareas rotan.</td><td>«Foto». El papel cebolla enseña la foto anterior.</td></tr>
+              <tr><td>5 min</td><td>Mira el resultado y decide qué repetir.</td><td>«Ver». Tocar una foto para borrarla, repetirla o moverla.</td></tr>
+              <tr><td>10 min</td><td>Enseña su animación al resto y la guarda.</td><td>«Terminar»: vídeo o archivo.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="blabel">Lo que suele funcionar</p>
+        <ul class="rules">
+          <li><span class="dash">—</span><span>Poner una cifra a la vista: a la velocidad inicial, 6 fotos son 1 segundo. Un objetivo de 24 fotos da cuatro segundos.</span></li>
+          <li><span class="dash">—</span><span>Pedir un movimiento que acabe donde empieza. Sirve igual para verlo en bucle y para los juguetes ópticos.</span></li>
+          <li><span class="dash">—</span><span>Para procesos lentos (una sombra, una planta, hielo que se derrite), «Foto sola cada…» hace las fotos sin que nadie pulse.</span></li>
+          <li><span class="dash">—</span><span>Si una tableta se queda corta de espacio, la app avisa: descarga el proyecto en un archivo antes de seguir.</span></li>
+        </ul>
+      </section>
+
+      <section class="sec" id="app">
+        <div class="sec-head"><span class="sec-num">03</span><h2>Dónde está cada cosa</h2></div>
+        <p class="sec-lede">La pantalla tiene cuatro botones grandes y una tira de fotos. Lo demás está en «Más herramientas», cerrado por defecto.</p>
+
+        <div class="scroll" tabindex="0" role="group" aria-label="Tabla; desplázala en horizontal si no cabe">
+          <table>
+            <caption>Más herramientas</caption>
+            <thead><tr><th scope="col">Apartado</th><th scope="col">Para qué sirve</th></tr></thead>
+            <tbody>
+              <tr><td>Cámara</td><td>Elegir cámara, girar la imagen, espejo, papel cebolla, rejilla y zoom.</td></tr>
+              <tr><td>Ritmo</td><td>Velocidad en fotos por segundo, repetir al ver, cuenta atrás 3, 2, 1, foto sola cada 3, 5 o 10 segundos y objetivo de fotos.</td></tr>
+              <tr><td>Crear</td><td>Dibujar con el dedo, escribir un texto o pegar un pictograma sobre la próxima foto. También crear una foto solo con un pictograma.</td></tr>
+              <tr><td>Sonido</td><td>Grabar una narración. Suena al ver la animación y va dentro del vídeo.</td></tr>
+              <tr><td>Vídeo a fotos</td><td>Convertir en fotos un vídeo ya grabado o un clip hecho en el momento.</td></tr>
+              <tr><td>Guía de movimiento</td><td>Dibujar un camino sobre la imagen; un punto marca dónde va el objeto en cada foto.</td></tr>
+              <tr><td>Plantillas de aula</td><td>Dejan el ritmo y las ayudas preparados para un tipo de trabajo.</td></tr>
+              <tr><td>Archivos y datos</td><td>Fotos sueltas en ZIP, animación en GIF, abrir un archivo de proyecto, idioma, vaciar el proyecto y borrar todos los datos del dispositivo.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>El alumnado tiene su propia guía, pensada para proyectar o imprimir: <a href="./guia-alumnado.html">Guía para el alumnado</a>.</p>
+      </section>
+
+      <section class="sec" id="juguetes">
+        <div class="sec-head"><span class="sec-num">04</span><h2>Juguetes ópticos</h2></div>
+        <p class="sec-lede">«Terminar», «Juguetes ópticos». La app elige las fotos repartidas por toda la animación, enseña el juguete girando y descarga una plantilla en PDF a tamaño real.</p>
+
+        <div class="scroll" tabindex="0" role="group" aria-label="Tabla; desplázala en horizontal si no cabe">
+          <table>
+            <caption>Los cuatro juguetes</caption>
+            <thead><tr><th scope="col">Juguete</th><th scope="col">Qué es</th><th scope="col">Dibujos</th><th scope="col">Hojas A4</th><th scope="col">Además de tijeras y pegamento</th></tr></thead>
+            <tbody>
+              <tr><td>Zoótropo</td><td>Tambor con rendijas; los dibujos van por dentro y se miran a través de ellas.</td><td>8, 10 o 12</td><td>1 (84 mm de diámetro) o 3 (168 mm)</td><td>Chincheta y lápiz con goma</td></tr>
+              <tr><td>Fenaquistiscopio</td><td>Disco con rendijas en el borde; se mira en un espejo a través de ellas.</td><td>8, 10, 12 o 16</td><td>1</td><td>Chincheta, lápiz con goma y un espejo</td></tr>
+              <tr><td>Folioscopio</td><td>Librito de tarjetas que se pasan con el pulgar.</td><td>20, 30 o 40</td><td>2, 3 o 4</td><td>Grapadora o una pinza</td></tr>
+              <tr><td>Taumatropo</td><td>Disco con un dibujo en cada cara; al girar sobre un cordel se ven los dos a la vez.</td><td>2</td><td>1</td><td>Cordel o dos gomas</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="blabel">Al imprimir y montar</p>
+        <ul class="rules">
+          <li><span class="dash">—</span><span>Imprime a escala 100 %, sin «ajustar a la página». Cada plantilla trae una regla de control que debe medir 5 cm.</span></li>
+          <li><span class="dash">—</span><span>Pega la hoja sobre cartulina antes de recortar. En el zoótropo y el fenaquistiscopio la cartulina negra mejora mucho el efecto.</span></li>
+          <li><span class="dash">—</span><span>Líneas continuas, cortar; discontinuas, doblar; zonas grises, recortar y quitar. Las instrucciones de montaje van impresas en la propia plantilla.</span></li>
+          <li><span class="dash">—</span><span>Si el movimiento sale al revés, basta con girar o pasar las hojas en el otro sentido.</span></li>
+          <li><span class="dash">—</span><span>Con ocho dibujos el zoótropo y el fenaquistiscopio se ven más grandes y son más fáciles de recortar; con más dibujos, el movimiento es más fino.</span></li>
+          <li><span class="dash">—</span><span>El taumatropo pide dos fotos que se completen: el pájaro y la jaula, el pez y la pecera, una cara y un sombrero.</span></li>
+        </ul>
+
+        <div class="note alert">
+          <span class="tag">Seguridad</span>
+          <p>Recortar las rendijas, clavar la chincheta en la goma del lápiz y grapar son tareas para hacer con una persona adulta al lado, o para que las haga ella. Las plantillas lo recuerdan en los pasos que lo necesitan.</p>
+        </div>
+      </section>
+
+      <section class="sec" id="porque">
+        <div class="sec-head"><span class="sec-num">05</span><h2>Por qué se ve movimiento</h2></div>
+        <p class="sec-lede">Ninguna de las imágenes se mueve. El movimiento lo pone quien mira.</p>
+        <p>Cuando vemos una imagen fija, luego otra un poco distinta en el mismo sitio, y así muy deprisa, las percibimos como una sola cosa que se mueve. Es lo que hace el cine y lo que hace la aplicación al pulsar «Ver».</p>
+        <p>Las rendijas resuelven un problema: si miramos girar el tambor o el disco sin ellas, los dibujos pasan por delante y se mezclan en un borrón. A través de una rendija solo vemos cada dibujo un instante, siempre en el mismo sitio, y entre uno y otro no vemos nada. El simulador de la app tiene un interruptor, «Mirar por las rendijas», para comparar las dos cosas en la pizarra antes de recortar.</p>
+        <p>El taumatropo enseña otra cara del mismo fenómeno: a partir de cierta velocidad, las dos caras del disco dejan de verse por separado. En el simulador se puede bajar la velocidad hasta que se separen.</p>
+
+        <div class="note" style="--c:var(--m-mental)">
+          <span class="tag">Externo · verificar</span>
+          <p>Durante mucho tiempo este efecto se explicó solo por la «persistencia retiniana»; hoy se describe más bien como movimiento aparente, un fenómeno de la percepción y no únicamente del ojo. Para el aula, la idea útil es la primera frase de esta sección.</p>
+          <p>Datos históricos habituales, para contrastar antes de darlos por ciertos en clase: taumatropo, popularizado hacia 1825; fenaquistiscopio, Joseph Plateau, 1832; zoótropo, William George Horner, 1834; folioscopio, patente de John Barnes Linnett, 1868.</p>
+        </div>
+      </section>
+
+      <section class="sec" id="fallos">
+        <div class="sec-head"><span class="sec-num">06</span><h2>Si algo no va</h2></div>
+        <div class="scroll" tabindex="0" role="group" aria-label="Tabla; desplázala en horizontal si no cabe">
+          <table>
+            <thead><tr><th scope="col">Qué pasa</th><th scope="col">Qué mirar</th></tr></thead>
+            <tbody>
+              <tr><td>No se ve la cámara</td><td>El permiso de cámara del navegador (el candado de la barra de direcciones) y que otra aplicación no la esté usando. La app ofrece «Probar otra vez».</td></tr>
+              <tr><td>La imagen sale del revés</td><td>«Más herramientas», «Cámara»: «Girar» o «Espejo».</td></tr>
+              <tr><td>Se ha borrado una foto sin querer</td><td>«Deshacer» la recupera mientras no se cierre la app.</td></tr>
+              <tr><td>La animación va a saltos</td><td>Cambios demasiado grandes entre fotos, o la tableta se ha movido. El papel cebolla ayuda a medirlos.</td></tr>
+              <tr><td>El vídeo no se abre en otro equipo</td><td>Sale en MP4. Si el navegador de la tableta no puede generarlo, sale en WebM, que algunos reproductores no abren: prueba a abrirlo en un navegador.</td></tr>
+              <tr><td>El juguete no encaja al montarlo</td><td>Casi siempre es la escala de impresión. Mide la regla de control: 5 cm.</td></tr>
+              <tr><td>Hay que dejar la tableta limpia</td><td>«Más herramientas», «Archivos y datos», «Borrar todos los datos».</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <aside class="aside" aria-label="Ficha técnica">
+      <a class="btn btn-block" href="./">Abrir Motion</a>
+      <button class="btn btn-block btn-line" type="button" id="imprimir">Imprimir esta guía</button>
+
+      <dl class="spec">
+        <div><dt>Público</dt><dd>Docentes de Educación Primaria</dd></div>
+        <div><dt>Nivel</dt><dd>De 1.º a 6.º, adaptando la idea y el número de fotos</dd></div>
+        <div><dt>Duración</dt><dd>Una sesión para animar y otra para los juguetes ópticos</dd></div>
+        <div><dt>Agrupamiento</dt><dd>Grupos de 3 o 4, con tareas que rotan</dd></div>
+        <div><dt>Requisitos</dt><dd>Tableta u ordenador con cámara y un navegador actual</dd></div>
+        <div><dt>Datos</dt><dd>Todo queda en el dispositivo</dd></div>
+        <div><dt>Idiomas</dt><dd>Castellano y galego</dd></div>
+        <div><dt>Licencia</dt><dd>Software libre: AGPL-3.0-or-later o EUPL-1.2</dd></div>
+        <div><dt>Versión</dt><dd>Motion 4.0.0 · revisada 11·2026</dd></div>
+      </dl>
+
+      <div class="panel">
+        <div class="panel-head"><span class="mono mono-ink">Cinco Mundos</span><span class="mono mono-ink">4 / 5</span></div>
+        <svg viewBox="0 0 200 200" role="img" aria-labelledby="mundosTitulo">
+          <title id="mundosTitulo">Mundos que trabaja la propuesta: emocional, social, físico y mental. Interior, no.</title>
+          <polygon points="100,34 162.8,79.6 138.8,153.4 61.2,153.4 37.2,79.6" fill="none" stroke="#17181a" stroke-width="1"/>
+          <g stroke="#c9c4b8" stroke-width="1"><path d="M100 100L100 34M100 100L162.8 79.6M100 100L138.8 153.4M100 100L61.2 153.4M100 100L37.2 79.6"/></g>
+          <circle cx="100" cy="34" r="6" fill="#c05f3c"/>
+          <circle cx="162.8" cy="79.6" r="6" fill="#c19a2e"/>
+          <circle cx="138.8" cy="153.4" r="6" fill="#7ba24f"/>
+          <circle cx="61.2" cy="153.4" r="6" fill="#6c8fb3"/>
+          <circle cx="37.2" cy="79.6" r="5.5" fill="#f4f2ec" stroke="#c9c4b8" stroke-width="1"/>
+          <text x="100" y="20" text-anchor="middle">EMOCIONAL</text>
+          <text x="172" y="72" text-anchor="start" transform="translate(-14 -10)">SOCIAL</text>
+          <text x="140" y="174" text-anchor="middle">FÍSICO</text>
+          <text x="60" y="174" text-anchor="middle">MENTAL</text>
+          <text x="28" y="62" text-anchor="middle">INTERIOR</text>
+        </svg>
+        <ul>
+          <li><b>Emocional.</b> Paciencia, y repetir sin frustrarse cuando una foto sale mal.</li>
+          <li><b>Social.</b> Repartir tareas y decidir en grupo.</li>
+          <li><b>Físico.</b> Movimientos pequeños y precisos; observar un gesto por partes.</li>
+          <li><b>Mental.</b> Planificar una secuencia y anticipar el resultado.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span class="mono mono-ink">EDUmind® · Luis Vilela Acuña</span>
+    <p class="tm">EDUmind® es marca registrada (OEPM M4319166). Motion es software libre: puede usarse, estudiarse, modificarse y compartirse bajo AGPL-3.0-or-later o EUPL-1.2. Pictogramas: autor Sergio Palao, origen ARASAAC (arasaac.org), licencia CC BY-NC-SA, propiedad Gobierno de Aragón (España).</p>
+  </div>
+  <div class="worlds-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+</footer>
+
+<script type="module">
+  // Va como módulo y no como onclick: al compilar, Vite lo saca a un archivo
+  // aparte, que es lo único que deja ejecutar la CSP de producción.
+  document.getElementById('imprimir')?.addEventListener('click', () => window.print())
+</script>
+</body>
+</html>

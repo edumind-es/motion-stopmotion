@@ -1,37 +1,55 @@
-# Política de seguridad
+# Seguridad
 
-## Cómo informar de un fallo
+## Avisar de un fallo
 
-**No abras un issue público.** Escribe a **contacto@edumind.es** con el asunto `[Seguridad]`.
+Si encuentras un fallo de seguridad o de privacidad, **no abras un issue público**.
+Escribe a <contacto@edumind.es> con:
 
-También puedes usar el aviso privado de GitHub: pestaña **Security → Report a vulnerability** de este repositorio.
+- qué has encontrado y cómo se reproduce;
+- en qué dispositivo y navegador;
+- qué crees que podría pasar si alguien lo aprovechase.
 
-Incluye, en la medida en que puedas: qué has encontrado, cómo reproducirlo, qué impacto crees que tiene y en qué versión o URL lo has visto.
+No envíes fotos, vídeos ni audios en los que aparezca alumnado.
 
-## Qué puedes esperar
+Motion lo mantiene una sola persona en su tiempo libre. No hay plazos garantizados ni
+recompensas, pero los avisos se leen, se responden y, si se confirman, se corrigen antes
+que cualquier otra cosa. Si quieres, se te citará en el registro de cambios.
 
-| | |
-|---|---|
-| Acuse de recibo | en 72 horas |
-| Primera valoración | en 7 días naturales |
-| Corrección de fallos graves | lo antes posible, con aviso a quien informó antes de publicarla |
+## Qué versión se mantiene
 
-Este proyecto lo mantiene una sola persona compaginándolo con la docencia. Los plazos son compromisos de buena fe, no un SLA contractual. Si un aviso queda sin respuesta, insiste: se habrá perdido, no ignorado.
+Solo la última publicada. Las versiones anteriores a la 4.0.0, que tenían inicio de sesión
+y nube, no reciben correcciones.
 
-## Divulgación responsable
+## Qué protege Motion y cómo
 
-Te pedimos que no hagas público el fallo hasta que exista una corrección o hayan pasado 90 días desde el aviso. A cambio, se te acredita en las notas de la versión salvo que prefieras el anonimato.
+Lo que hay que proteger son las fotos, la voz y los proyectos del alumnado. La defensa
+principal es que **no salen del dispositivo**:
 
-No hay programa de recompensas: es un proyecto educativo sin financiación.
+- No hay cuentas, ni servidor de aplicación, ni analítica. Los proyectos se guardan en el
+  navegador (IndexedDB).
+- La app no hace peticiones a otros dominios. La única excepción es la búsqueda de
+  pictogramas en ARASAAC, que solo se hace cuando alguien la pide y envía el término
+  buscado. Las pruebas en navegador comprueban que no hay ninguna otra.
+- Tipografías, iconos y código se sirven desde el propio sitio.
 
-## Datos de alumnado
+Interesa especialmente saber de cualquier cosa que rompa lo anterior, y además:
 
-Si el fallo expone datos personales de menores, **dilo en la primera línea del correo**. Esos avisos se tratan como prioridad absoluta y por delante de cualquier otra consideración.
+- un archivo de proyecto o un vídeo preparado para hacer daño al abrirlo en la app;
+- contenido de ARASAAC o de un archivo que acabe ejecutándose como código en la página;
+- una dependencia comprometida que termine dentro de la app.
 
-Nunca incluyas datos reales de alumnado en el aviso, ni siquiera como prueba del fallo: descríbelo, no lo adjuntes.
+## Lo que queda fuera
 
-## Alcance
+- **Quien tiene el dispositivo en la mano ve lo que hay en él.** Motion no cifra ni pone
+  contraseña a los proyectos. En tabletas compartidas, «Borrar todos los datos» (en «Más
+  herramientas») deja el dispositivo limpio.
+- La seguridad del servidor web donde cada cual publique su copia.
+- La carpeta `server/`, que se conserva como referencia y que la aplicación no usa. No la
+  pongas en marcha tal como está.
 
-Este repositorio es una *release saneada*: excluye deliberadamente secretos de producción, configuración viva, copias de seguridad, contenido subido por personas usuarias y estado de despliegue. Los ficheros `.env.example` son plantillas — **genera secretos nuevos en cada instalación**.
+## Dependencias
 
-Si despliegas un fork, revisa antes: autenticación, CORS, cookies, permisos de base de datos, gestión de subidas, límites de peticiones, registros, copias de seguridad e integraciones con terceros.
+Dentro de la app solo viajan `idb`, `jszip`, `pdf-lib`, `mp4-muxer`, `gifenc` y
+`workbox-window`. El resto de paquetes son herramientas de compilación y de pruebas, o
+pertenecen al andamiaje nativo que no se usa. `npm audit` se revisa a mano antes de
+publicar cada versión.

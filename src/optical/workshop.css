@@ -1,0 +1,329 @@
+/*
+ * Copyright (C) 2024-2026 Luis Vilela Acuña <contacto@edumind.es>
+ * SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
+ */
+
+/* Taller de juguetes ópticos. */
+
+.toy-workshop {
+  width: min(680px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 28px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-lift);
+}
+
+.toy-workshop[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.toy-workshop__header,
+.toy-workshop__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+}
+
+.toy-workshop__header {
+  border-bottom: 1px solid var(--line);
+}
+
+.toy-workshop__footer {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+}
+
+.toy-workshop__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 700;
+}
+
+.toy-workshop__subtitle {
+  margin: 0 0 10px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.toy-workshop__close {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.toy-workshop__body {
+  display: grid;
+  gap: 16px;
+  padding: 18px 22px;
+  overflow-y: auto;
+}
+
+.toy-workshop__group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.toy-workshop__group legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.toy-workshop__toys {
+  display: grid;
+  /* Dos por fila si hay sitio; si no, uno debajo de otro, para no partir los nombres */
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.toy-workshop__toys legend {
+  grid-column: 1 / -1;
+}
+
+.toy-card {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--card);
+  cursor: pointer;
+}
+
+.toy-card input,
+.toy-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toy-card__name {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.toy-card__desc {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.toy-stepper {
+  display: grid;
+  grid-template-columns: 1fr 48px minmax(4.5em, auto) 48px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.toy-stepper__label {
+  font-weight: 700;
+}
+
+.toy-stepper__value {
+  font-weight: 700;
+  text-align: center;
+}
+
+.toy-stepper .toy-workshop__btn {
+  min-width: 48px;
+  padding: 0;
+  font-size: 1.375rem;
+}
+
+.toy-card:has(input:checked),
+.toy-chip input:checked + span {
+  border-color: var(--m-fisico);
+  background: color-mix(in srgb, var(--m-fisico) 14%, white);
+}
+
+.toy-workshop__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+}
+
+.toy-workshop__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toy-chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.toy-chip span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  font-weight: 700;
+}
+
+.toy-card:has(input:focus-visible),
+.toy-chip input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.toy-workshop__info,
+.toy-workshop__tip,
+.toy-workshop__why,
+.toy-workshop__status {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.toy-workshop__tip,
+.toy-workshop__status {
+  color: var(--ink-2);
+}
+
+.toy-workshop__status {
+  flex: 1 1 200px;
+  font-weight: 700;
+}
+
+.toy-workshop__sim {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+}
+
+.toy-workshop__canvas {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 0 auto;
+  aspect-ratio: 7 / 5;
+  border-radius: var(--radius-sm);
+  background: var(--stage);
+}
+
+.toy-workshop__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 12px 0 10px;
+}
+
+.toy-workshop__btn {
+  min-width: 96px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+}
+
+.toy-workshop__btn--primary {
+  min-height: 56px;
+  border-color: transparent;
+  background: var(--m-fisico);
+}
+
+.toy-workshop__btn:disabled {
+  cursor: progress;
+}
+
+.toy-workshop__speed,
+.toy-workshop__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  font-size: 0.9375rem;
+}
+
+.toy-workshop__speed input {
+  width: 130px;
+  accent-color: var(--m-fisico);
+}
+
+.toy-workshop__speed output {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.toy-workshop__switch {
+  cursor: pointer;
+}
+
+.toy-workshop__switch input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--m-fisico);
+}
+
+.toy-workshop__why {
+  min-height: 2.9em;
+}
+
+/* En pantallas anchas el simulador va al lado de las opciones, para verlo
+   girar sin tener que desplazarse. */
+@media (min-width: 920px) {
+  .toy-workshop {
+    width: min(1060px, calc(100vw - 48px));
+  }
+
+  .toy-workshop__body {
+    grid-template-columns: 350px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 24px;
+  }
+
+  .toy-workshop__body > * {
+    grid-column: 1;
+  }
+
+  .toy-workshop__sim {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+  }
+
+  .toy-workshop__options {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 520px) {
+  .toy-workshop__footer .toy-workshop__btn {
+    width: 100%;
+  }
+}

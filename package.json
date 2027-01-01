@@ -1,8 +1,10 @@
 {
   "name": "motion_v1",
   "private": true,
-  "version": "3.0.1",
-  "author": "Luis Vilela Acu\u00f1a <contacto@edumind.es>",
+  "version": "4.0.0",
+  "description": "Animaciones stop-motion foto a foto para el aula, con juguetes ópticos imprimibles. Todo en el dispositivo.",
+  "author": "Luis Vilela Acuña <contacto@edumind.es>",
+  "license": "(AGPL-3.0-or-later OR EUPL-1.2)",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,33 +13,37 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "test:e2e": "bash scripts/e2e/run.sh"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.1.2",
+    "axe-core": "^4.14.0",
+    "fake-indexeddb": "^6.2.8",
     "happy-dom": "^21.0.4",
+    "playwright-core": "1.58.2",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@capacitor/android": "^8.1.0",
+    "@capacitor/android": "^8.6.0",
     "@capacitor/camera": "^8.0.1",
-    "@capacitor/cli": "^8.5.0",
-    "@capacitor/core": "^8.1.0",
-    "@capacitor/ios": "^8.1.0",
+    "@capacitor/cli": "^8.6.0",
+    "@capacitor/core": "^8.6.0",
+    "@capacitor/ios": "^8.6.0",
+    "gifenc": "^1.0.3",
     "idb": "^8.0.4",
     "jszip": "^3.10.2",
-    "oidc-client-ts": "^3.5.0",
+    "mp4-muxer": "^5.2.2",
     "pdf-lib": "^1.17.1",
     "vite-plugin-pwa": "^2.0.0",
     "workbox-window": "^7.4.0"
   },
-  "license": "(AGPL-3.0-or-later OR EUPL-1.2)",
   "overrides": {
     "uuid": "^11.1.1",
     "plist": "^5.0.1",
-    "tar": "^8.0.2"
+    "tar": "^8.2.1"
   }
 }

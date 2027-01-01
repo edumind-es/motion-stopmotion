@@ -1,22 +1,9 @@
 /*
  * Copyright (C) 2024-2026 Luis Vilela Acuña <contacto@edumind.es>
- * Author: Luis Vilela Acuña
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
- *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
  */
 
-import { persistProject, loadProject, DEFAULT_PROJECT_ID, dbPromise } from './storage'
+import { persistProject, loadProject, DEFAULT_PROJECT_ID } from './storage'
 import { clampPlaybackPosition, getFrameIndexAtTime, getFrameStartMs, syncFrameDurations } from './timing'
 import type { FrameData, ProjectSettings, ProjectState } from './types'
 
@@ -47,20 +34,22 @@ export const DEFAULT_SETTINGS: ProjectSettings = {
 
 const defaultSettings: ProjectSettings = { ...DEFAULT_SETTINGS }
 
-function serializeProject(state: ProjectState) {
-  return JSON.stringify({
-    frames: state.frames.map((frame) => ({ ...frame, blob: null, objectUrl: null })),
-    settings: state.settings
-  })
-}
-
 export class Store {
   private state: ProjectState
   private listeners: Set<Listener> = new Set()
-  private undoStack: string[] = []
-  private redoStack: string[] = []
+  // El historial guarda la lista de fotos de cada paso, con las fotos en
+  // memoria: deshacer nunca depende de lo que haya en la base de datos.
+  // Los ajustes (ritmo, rejilla…) no forman parte del historial.
+  private undoStack: FrameData[][] = []
+  private redoStack: FrameData[][] = []
   private maxHistory = 20
   private saveTimeout: number | null = null
+  private changeCount = 0
+  // Fotos cuya URL de vista previa sigue viva: las de la pantalla y las del historial
+  private liveFrames = new Map<string, FrameData>()
+
+  // Aviso para la interfaz cuando el guardado falla (por ejemplo, sin espacio)
+  onSaveError: ((error: unknown) => void) | null = null
   private _projectId: string = DEFAULT_PROJECT_ID
   private _projectName: string = 'Sin título'
 
@@ -82,11 +71,18 @@ export class Store {
   setProjectMeta(id: string, name: string) {
     this._projectId = id
     this._projectName = name
+    // Para volver a abrir este proyecto la próxima vez que se entre en la app
+    localStorage.setItem('motion_last_project', id)
   }
 
   async init(projectId = DEFAULT_PROJECT_ID) {
+    let stored = await loadProject(projectId)
+    if (!stored && projectId !== DEFAULT_PROJECT_ID) {
+      // El proyecto recordado ya no existe: se abre el de por defecto
+      projectId = DEFAULT_PROJECT_ID
+      stored = await loadProject(projectId)
+    }
     this._projectId = projectId
-    const stored = await loadProject(projectId)
     if (stored) {
       this.state.frames = syncFrameDurations(stored.frames, { ...defaultSettings, ...stored.settings })
       this.state.settings = { ...defaultSettings, ...stored.settings }
@@ -131,15 +127,11 @@ export class Store {
   }
 
   removeFrame(id: string) {
-    this.pushHistory()
     const index = this.state.frames.findIndex((frame) => frame.id === id)
     if (index === -1) return
 
-    const [removed] = this.state.frames.splice(index, 1)
-    if (removed) {
-      this.releaseFrames([removed])
-    }
-
+    this.pushHistory()
+    this.state.frames.splice(index, 1)
     this.state.dirty = true
     this.syncSelection(index)
     this.notify()
@@ -148,12 +140,12 @@ export class Store {
   moveFrame(fromId: string, toId: string) {
     if (fromId === toId) return
 
-    this.pushHistory()
     const fromIndex = this.state.frames.findIndex((frame) => frame.id === fromId)
     const toIndex = this.state.frames.findIndex((frame) => frame.id === toId)
 
     if (fromIndex === -1 || toIndex === -1) return
 
+    this.pushHistory()
     const [moved] = this.state.frames.splice(fromIndex, 1)
     this.state.frames.splice(toIndex, 0, moved)
     this.state.dirty = true
@@ -162,7 +154,6 @@ export class Store {
   }
 
   updateSettings(patch: Partial<ProjectSettings>) {
-    this.pushHistory()
     this.state.settings = { ...this.state.settings, ...patch }
     syncFrameDurations(this.state.frames, this.state.settings)
     this.state.dirty = true
@@ -172,7 +163,6 @@ export class Store {
 
   setFrames(frames: FrameData[]) {
     this.pushHistory()
-    this.releaseRemovedFrames(frames)
     this.state.frames = syncFrameDurations(frames, this.state.settings)
     this.state.dirty = true
     this.syncSelection()
@@ -187,7 +177,6 @@ export class Store {
       this.pushHistory()
     }
 
-    this.releaseRemovedFrames(frames)
     this.state.settings = { ...DEFAULT_SETTINGS, ...settings }
     this.state.frames = syncFrameDurations(frames, this.state.settings)
     this.state.dirty = true
@@ -227,26 +216,36 @@ export class Store {
     this.notify()
   }
 
+  get canUndo() {
+    return this.undoStack.length > 0
+  }
+
+  get canRedo() {
+    return this.redoStack.length > 0
+  }
+
   async undo() {
-    if (this.undoStack.length === 0) return
-
-    this.redoStack.push(serializeProject(this.state))
-    const previousSnapshot = this.undoStack.pop()
-
-    if (previousSnapshot) {
-      await this.restoreSnapshot(previousSnapshot)
-    }
+    const previous = this.undoStack.pop()
+    if (!previous) return
+    this.redoStack.push([...this.state.frames])
+    this.restoreFrames(previous)
   }
 
   async redo() {
-    if (this.redoStack.length === 0) return
+    const next = this.redoStack.pop()
+    if (!next) return
+    this.undoStack.push([...this.state.frames])
+    this.restoreFrames(next)
+  }
 
-    this.undoStack.push(serializeProject(this.state))
-    const nextSnapshot = this.redoStack.pop()
-
-    if (nextSnapshot) {
-      await this.restoreSnapshot(nextSnapshot)
+  // Guarda ya, sin esperar al autoguardado. Para cambiar de proyecto o
+  // cuando la app pasa a segundo plano.
+  async flush() {
+    if (this.saveTimeout) {
+      clearTimeout(this.saveTimeout)
+      this.saveTimeout = null
     }
+    if (this.state.dirty) await this.save()
   }
 
   selectFrame(id: string | null, syncPlayback = true) {
@@ -293,6 +292,8 @@ export class Store {
   }
 
   private notify() {
+    this.changeCount += 1
+    this.collectUnusedFrames()
     this.listeners.forEach((listener) => listener(this.state))
     this.scheduleSave()
   }
@@ -302,53 +303,15 @@ export class Store {
   }
 
   private pushHistory() {
-    this.undoStack.push(serializeProject(this.state))
+    this.undoStack.push([...this.state.frames])
     if (this.undoStack.length > this.maxHistory) {
       this.undoStack.shift()
     }
     this.redoStack = []
   }
 
-  private async restoreSnapshot(json: string) {
-    const data = JSON.parse(json) as Pick<ProjectState, 'frames' | 'settings'>
-    const currentMap = new Map(this.state.frames.map((frame) => [frame.id, frame]))
-    const restoredFrames: FrameData[] = []
-
-    for (const frame of data.frames) {
-      const existing = currentMap.get(frame.id)
-      if (existing) {
-        restoredFrames.push(existing)
-        continue
-      }
-
-      try {
-        const db = await dbPromise
-        const record = await db.get('frames', frame.id)
-        if (!record) {
-          console.warn(`Frame ${frame.id} not found in memory or IDB. Skipping.`)
-          continue
-        }
-
-        const blob = new Blob([record.buffer], { type: record.type })
-        restoredFrames.push({
-          id: record.id,
-          source: record.source,
-          label: record.label,
-          durationMs: record.durationMs,
-          width: record.width,
-          height: record.height,
-          createdAt: record.createdAt,
-          blob,
-          objectUrl: URL.createObjectURL(blob)
-        })
-      } catch (error) {
-        console.error('Error restoring frame from IDB', error)
-      }
-    }
-
-    this.releaseRemovedFrames(restoredFrames)
-    this.state.settings = { ...DEFAULT_SETTINGS, ...data.settings }
-    this.state.frames = syncFrameDurations(restoredFrames, this.state.settings)
+  private restoreFrames(frames: FrameData[]) {
+    this.state.frames = syncFrameDurations([...frames], this.state.settings)
     this.state.dirty = true
     this.syncSelection()
     this.notify()
@@ -357,11 +320,28 @@ export class Store {
   private scheduleSave() {
     if (this.saveTimeout) clearTimeout(this.saveTimeout)
 
-    this.saveTimeout = window.setTimeout(async () => {
+    this.saveTimeout = window.setTimeout(() => {
+      this.saveTimeout = null
+      void this.save()
+    }, 1000)
+  }
+
+  private async save() {
+    const savedChange = this.changeCount
+    try {
       await persistProject(this.state.frames, this.state.settings, this._projectId, this._projectName)
+    } catch (error) {
+      // Sigue marcado como pendiente: se reintenta con el siguiente cambio
+      console.error('No se pudo guardar el proyecto', error)
+      this.onSaveError?.(error)
+      return
+    }
+
+    // Si ha habido cambios mientras se guardaba, aún queda trabajo por guardar
+    if (savedChange === this.changeCount) {
       this.state.dirty = false
       this.notifyWithoutSave()
-    }, 1000)
+    }
   }
 
   private syncSelection(preferredIndex?: number) {
@@ -388,20 +368,26 @@ export class Store {
       : 0
   }
 
-  private releaseFrames(frames: FrameData[]) {
-    frames.forEach((frame) => {
+  // Libera la vista previa de las fotos que ya no están ni en pantalla ni
+  // en el historial. Mientras se puedan recuperar con deshacer, siguen vivas.
+  private collectUnusedFrames() {
+    const inUse = new Set<string>()
+    for (const frames of [this.state.frames, ...this.undoStack, ...this.redoStack]) {
+      for (const frame of frames) {
+        inUse.add(frame.id)
+        this.liveFrames.set(frame.id, frame)
+      }
+    }
+
+    for (const [id, frame] of this.liveFrames) {
+      if (inUse.has(id)) continue
+      this.liveFrames.delete(id)
       try {
         URL.revokeObjectURL(frame.objectUrl)
       } catch (error) {
-        console.warn('No se pudo liberar el recurso del fotograma', frame.id, error)
+        console.warn('No se pudo liberar el recurso del fotograma', id, error)
       }
-    })
-  }
-
-  private releaseRemovedFrames(nextFrames: FrameData[]) {
-    const keepIds = new Set(nextFrames.map((frame) => frame.id))
-    const toRelease = this.state.frames.filter((frame) => !keepIds.has(frame.id))
-    this.releaseFrames(toRelease)
+    }
   }
 }
 

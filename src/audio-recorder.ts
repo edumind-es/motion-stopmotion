@@ -1,15 +1,12 @@
 /*
  * Copyright (C) 2024-2026 Luis Vilela Acuña <contacto@edumind.es>
- * Author: Luis Vilela Acuña
- *
- * AVISO LOPD / RGPD:
- * Las grabaciones de audio contienen datos biométricos (voz).
- * Esta implementación procesa el audio EXCLUSIVAMENTE en el dispositivo
- * del usuario. Ningún dato de audio se transmite a servidores externos
- * salvo que el usuario lo solicite explícitamente mediante la función
- * de sincronización en la nube (requiere consentimiento previo).
- * El usuario puede eliminar su grabación en cualquier momento.
+ * SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
  */
+
+// Grabación y reproducción de la narración. El audio se procesa y se guarda
+// solo en el dispositivo: no se envía a ningún sitio.
+
+import { t } from './i18n'
 
 export type RecorderState = 'idle' | 'requesting' | 'recording' | 'stopped'
 
@@ -68,9 +65,9 @@ export class AudioRecorder {
     } catch (err) {
       this.setState('idle')
       if ((err as DOMException).name === 'NotAllowedError') {
-        this.events.onError('Permiso de micrófono denegado. Actívalo en los ajustes del navegador.')
+        this.events.onError(t('error.mic.denied'))
       } else {
-        this.events.onError('No se pudo acceder al micrófono.')
+        this.events.onError(t('error.mic.unavailable'))
       }
       return
     }
@@ -80,7 +77,7 @@ export class AudioRecorder {
     this.mediaRecorder = new MediaRecorder(this.audioStream, mime ? { mimeType: mime } : undefined)
     this.mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) this.chunks.push(e.data) }
     this.mediaRecorder.onerror = () => {
-      this.events.onError('Error durante la grabación de audio.')
+      this.events.onError(t('error.mic.failed'))
       void this.stop()
     }
     this.mediaRecorder.start(250)

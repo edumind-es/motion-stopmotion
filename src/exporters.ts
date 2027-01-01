@@ -1,25 +1,15 @@
 /*
  * Copyright (C) 2024-2026 Luis Vilela Acuña <contacto@edumind.es>
- * Author: Luis Vilela Acuña
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
- *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
  */
 
+import { downloadName } from './filenames'
+import { t } from './i18n'
 import type { ExportResolution, FrameData, FrameSource, ProjectSettings } from './types'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-const mimeCandidates = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
+// Safari no graba WebM: su grabador solo ofrece MP4
+const mimeCandidates = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4']
 
 const MAX_IMPORT_FILE_SIZE_BYTES = 120 * 1024 * 1024
 const MAX_IMPORT_FRAME_COUNT = 1500
@@ -36,17 +26,17 @@ function pickMime() {
 function sanitizeFrameRecord(frame: Record<string, unknown>) {
   const source: FrameSource = frame.source === 'picto' ? 'picto' : 'camera'
   if (typeof frame.id !== 'string' || typeof frame.dataUrl !== 'string') {
-    throw new Error('Cada fotograma importado debe incluir id y dataUrl')
+    throw new Error(t('error.import.frame'))
   }
 
   const width = Number(frame.width)
   const height = Number(frame.height)
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
-    throw new Error('Dimensiones inválidas en el proyecto importado')
+    throw new Error(t('error.import.dimensions'))
   }
 
   if (width > MAX_IMPORT_DIMENSION || height > MAX_IMPORT_DIMENSION) {
-    throw new Error('El proyecto importado supera las dimensiones máximas permitidas')
+    throw new Error(t('error.import.tooLarge'))
   }
 
   return {
@@ -63,7 +53,7 @@ function sanitizeFrameRecord(frame: Record<string, unknown>) {
 
 function ensureImportFrameCount(frameCount: number) {
   if (frameCount > MAX_IMPORT_FRAME_COUNT) {
-    throw new Error(`El proyecto supera el máximo permitido de ${MAX_IMPORT_FRAME_COUNT} fotogramas`)
+    throw new Error(t('error.import.tooMany', { max: MAX_IMPORT_FRAME_COUNT }))
   }
 }
 
@@ -78,7 +68,7 @@ function getResolutionBounds(resolution: ExportResolution) {
   }
 }
 
-function resolveOutputSize(frame: Pick<FrameData, 'width' | 'height'>, resolution: ExportResolution) {
+export function resolveOutputSize(frame: Pick<FrameData, 'width' | 'height'>, resolution: ExportResolution) {
   const bounds = getResolutionBounds(resolution)
   if (!bounds) {
     return { width: frame.width, height: frame.height }
@@ -100,9 +90,17 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
   })
 }
 
-async function dataUrlToBlob(dataUrl: string) {
-  const response = await fetch(dataUrl)
-  return await response.blob()
+// Se decodifica a mano en vez de con fetch(dataUrl): no depende de la red ni
+// de la política de seguridad de contenidos de quien sirva la app.
+function dataUrlToBlob(dataUrl: string) {
+  // El tipo puede llevar parámetros, como «audio/webm;codecs=opus»
+  const match = /^data:([^,]*?)(;base64)?,(.*)$/s.exec(dataUrl)
+  if (!match) throw new Error(t('error.import.unreadable'))
+  const [, type, isBase64, data] = match
+  const binary = isBase64 ? atob(data) : decodeURIComponent(data)
+  const bytes = new Uint8Array(binary.length)
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index)
+  return new Blob([bytes], { type: type || 'application/octet-stream' })
 }
 
 async function frameToBitmap(frame: FrameData) {
@@ -130,10 +128,6 @@ async function renderFrameToCanvas(frame: FrameData, canvas: HTMLCanvasElement, 
   bitmap.close()
 }
 
-function takeUsableFrames(frames: FrameData[], max = 12) {
-  return frames.slice(0, max)
-}
-
 export function getImportValidationConfig() {
   return {
     maxFileSizeBytes: MAX_IMPORT_FILE_SIZE_BYTES,
@@ -144,11 +138,11 @@ export function getImportValidationConfig() {
 
 export function validateImportFile(file: File) {
   if (!file.name.toLowerCase().endsWith('.json') && !file.name.toLowerCase().endsWith('.ndjson')) {
-    throw new Error('Solo se admiten archivos JSON o NDJSON')
+    throw new Error(t('error.import.type'))
   }
 
   if (file.size > MAX_IMPORT_FILE_SIZE_BYTES) {
-    throw new Error('El archivo importado supera el tamaño máximo permitido')
+    throw new Error(t('error.import.size'))
   }
 }
 
@@ -158,8 +152,9 @@ export async function exportWebM(options: {
   resolution: ExportResolution
   audioBlob?: Blob          // pista de narración opcional — se mezcla en el WebM
   onProgress?: (current: number, total: number) => void
+  signal?: AbortSignal
 }): Promise<Blob> {
-  const { frames, fps, resolution, audioBlob, onProgress } = options
+  const { frames, fps, resolution, audioBlob, onProgress, signal } = options
   if (!frames.length) throw new Error('No hay fotogramas para exportar')
 
   const first = frames[0]
@@ -216,6 +211,12 @@ export async function exportWebM(options: {
   audioSource?.start(0)
 
   for (let index = 0; index < frames.length; index += 1) {
+    if (signal?.aborted) {
+      recorder.stop()
+      audioSource?.stop()
+      audioCtx?.close().catch(() => {})
+      throw new DOMException('Exportación cancelada', 'AbortError')
+    }
     const frame = frames[index]
     if (!frame.blob || frame.blob.size === 0) {
       console.warn(`Skipping empty frame ${index} (${frame.id})`)
@@ -272,12 +273,29 @@ export async function exportFramesZip(options: {
   return await zip.generateAsync({ type: 'blob' })
 }
 
-export async function exportProjectJson(frames: FrameData[], settings: ProjectSettings) {
+export interface ProjectAudio {
+  blob: Blob
+  durationMs: number
+}
+
+export interface ProjectFileContent {
+  frames: FrameData[]
+  settings: ProjectSettings
+  // Nombre del proyecto y narración: solo los traen los archivos de la versión 3
+  name?: string
+  audio?: ProjectAudio
+}
+
+// Archivo de proyecto: todo lo necesario para abrirlo en otro dispositivo
+// (fotos, ajustes, nombre y narración), en un único JSON.
+export async function buildProjectFile(project: ProjectFileContent) {
   const payload = {
-    version: 2,
+    app: 'motion-edumind',
+    version: 3,
     exportedAt: new Date().toISOString(),
+    name: project.name,
     frames: await Promise.all(
-      frames.map(async (frame) => ({
+      project.frames.map(async (frame) => ({
         id: frame.id,
         source: frame.source,
         label: frame.label,
@@ -288,20 +306,33 @@ export async function exportProjectJson(frames: FrameData[], settings: ProjectSe
         dataUrl: await blobToDataUrl(frame.blob)
       }))
     ),
-    settings
+    settings: project.settings,
+    audio: project.audio
+      ? { durationMs: project.audio.durationMs, dataUrl: await blobToDataUrl(project.audio.blob) }
+      : undefined
   }
 
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
-  downloadBlob(blob, `motion-edumind-${Date.now()}.json`)
+  return new Blob([JSON.stringify(payload)], { type: 'application/json' })
 }
 
-export async function importProjectJson(file: File): Promise<{ frames: FrameData[]; settings: ProjectSettings }> {
+export async function exportProjectJson(project: ProjectFileContent) {
+  downloadBlob(await buildProjectFile(project), downloadName(project.name, 'json'))
+}
+
+function readAudio(raw: unknown): ProjectAudio | undefined {
+  if (!raw || typeof raw !== 'object') return undefined
+  const { dataUrl, durationMs } = raw as Record<string, unknown>
+  if (typeof dataUrl !== 'string') return undefined
+  return { blob: dataUrlToBlob(dataUrl), durationMs: Number(durationMs) > 0 ? Number(durationMs) : 0 }
+}
+
+export async function importProjectJson(file: File): Promise<ProjectFileContent> {
   validateImportFile(file)
   const text = await file.text()
   const payload = JSON.parse(text)
 
   if (!payload.frames || !Array.isArray(payload.frames)) {
-    throw new Error('Archivo de proyecto inválido')
+    throw new Error(t('error.import.invalid'))
   }
 
   ensureImportFrameCount(payload.frames.length)
@@ -309,7 +340,7 @@ export async function importProjectJson(file: File): Promise<{ frames: FrameData
   const frames: FrameData[] = []
   for (const rawFrame of payload.frames) {
     const frame = sanitizeFrameRecord(rawFrame as Record<string, unknown>)
-    const blob = await dataUrlToBlob(frame.dataUrl)
+    const blob = dataUrlToBlob(frame.dataUrl)
     frames.push({
       id: frame.id,
       source: frame.source,
@@ -325,32 +356,14 @@ export async function importProjectJson(file: File): Promise<{ frames: FrameData
 
   return {
     frames,
-    settings: payload.settings as ProjectSettings
+    settings: payload.settings as ProjectSettings,
+    name: typeof payload.name === 'string' && payload.name.trim() ? payload.name.trim().slice(0, 60) : undefined,
+    audio: readAudio(payload.audio)
   }
 }
 
-export async function exportProjectNdjson(frames: FrameData[], settings: ProjectSettings) {
-  const lines = await Promise.all(
-    frames.map(async (frame) => (
-      JSON.stringify({
-        id: frame.id,
-        source: frame.source,
-        label: frame.label,
-        durationMs: frame.durationMs,
-        width: frame.width,
-        height: frame.height,
-        createdAt: frame.createdAt,
-        dataUrl: await blobToDataUrl(frame.blob)
-      })
-    ))
-  )
-
-  lines.push(JSON.stringify({ settings, version: 2, exportedAt: new Date().toISOString() }))
-  const blob = new Blob([lines.join('\n')], { type: 'application/x-ndjson' })
-  downloadBlob(blob, `motion-edumind-${Date.now()}.ndjson`)
-}
-
-export async function importProjectNdjson(file: File): Promise<{ frames: FrameData[]; settings: ProjectSettings }> {
+// Formato antiguo: ya no se exporta, pero se siguen pudiendo abrir sus archivos.
+export async function importProjectNdjson(file: File): Promise<ProjectFileContent> {
   validateImportFile(file)
   const text = await file.text()
   const lines = text
@@ -367,7 +380,7 @@ export async function importProjectNdjson(file: File): Promise<{ frames: FrameDa
 
   for (const line of frameLines) {
     const frame = sanitizeFrameRecord(JSON.parse(line) as Record<string, unknown>)
-    const blob = await dataUrlToBlob(frame.dataUrl)
+    const blob = dataUrlToBlob(frame.dataUrl)
     frames.push({
       id: frame.id,
       source: frame.source,
@@ -394,136 +407,4 @@ export function downloadBlob(blob: Blob, filename: string) {
   link.download = filename
   link.click()
   URL.revokeObjectURL(url)
-}
-
-export async function exportZootropeStrip(frames: FrameData[]): Promise<Blob> {
-  const usable = takeUsableFrames(frames, 12)
-  const widthPerFrame = 240
-  const margin = 32
-  const canvas = document.createElement('canvas')
-  canvas.width = usable.length * widthPerFrame + margin * 2
-  canvas.height = 540
-  const ctx = canvas.getContext('2d')!
-
-  ctx.fillStyle = '#0b1425'
-  ctx.fillRect(0, 0, canvas.width, canvas.height)
-
-  ctx.strokeStyle = 'rgba(255,255,255,0.1)'
-  ctx.setLineDash([6, 6])
-  ctx.beginPath()
-  ctx.moveTo(margin, canvas.height - 120)
-  ctx.lineTo(canvas.width - margin, canvas.height - 120)
-  ctx.stroke()
-  ctx.setLineDash([])
-
-  ctx.fillStyle = '#f5fbff'
-  ctx.font = '18px "Space Grotesk", sans-serif'
-  ctx.fillText('Zootropo EDUmind (imprime en A4, recorta y pega en cilindro)', margin, 40)
-
-  for (let index = 0; index < usable.length; index += 1) {
-    const bitmap = await frameToBitmap(usable[index])
-    const x = margin + index * widthPerFrame
-    const y = 70
-    const width = widthPerFrame - 12
-    const height = 320
-
-    ctx.drawImage(bitmap, x, y, width, height)
-    bitmap.close()
-
-    ctx.fillStyle = '#96aac7'
-    ctx.font = '14px "Space Grotesk", sans-serif'
-    ctx.fillText(`#${index + 1}`, x, canvas.height - 90)
-    ctx.fillRect(x + width - 30, canvas.height - 180, 2, 110)
-  }
-
-  return await canvasToBlob(canvas, 'image/png')
-}
-
-export async function exportPhenakistoscope(frames: FrameData[]): Promise<Blob> {
-  const usable = takeUsableFrames(frames, 16)
-  const size = 2048
-  const center = size / 2
-  const canvas = document.createElement('canvas')
-  canvas.width = size
-  canvas.height = size
-  const ctx = canvas.getContext('2d')!
-
-  ctx.fillStyle = '#081021'
-  ctx.fillRect(0, 0, size, size)
-
-  ctx.fillStyle = '#3c7dff'
-  ctx.font = '24px "Space Grotesk", sans-serif'
-  ctx.textAlign = 'center'
-  ctx.fillText('Fenakistiscopio EDUmind', center, 70)
-  ctx.fillStyle = '#96aac7'
-  ctx.font = '16px "Space Grotesk", sans-serif'
-  ctx.fillText('Imprime en A4, recorta el disco y usa un eje/punzón', center, 100)
-
-  const outerRadius = size * 0.44
-  const innerRadius = size * 0.18
-  const slotsRadius = size * 0.48
-  const slotWidth = Math.PI * 2 * slotsRadius / usable.length * 0.18
-
-  for (let index = 0; index < usable.length; index += 1) {
-    const angle = (index / usable.length) * Math.PI * 2 - Math.PI / 2
-    const bitmap = await frameToBitmap(usable[index])
-
-    ctx.save()
-    ctx.translate(center, center)
-    ctx.rotate(angle)
-    ctx.drawImage(bitmap, -innerRadius, -outerRadius, innerRadius * 2, outerRadius - innerRadius)
-    ctx.restore()
-    bitmap.close()
-
-    const slotAngle = angle + Math.PI / usable.length
-    ctx.save()
-    ctx.translate(center, center)
-    ctx.rotate(slotAngle)
-    ctx.fillStyle = '#0b1425'
-    ctx.fillRect(-slotWidth / 2, -slotsRadius - 24, slotWidth, 42)
-    ctx.restore()
-  }
-
-  ctx.fillStyle = '#0b1425'
-  ctx.beginPath()
-  ctx.arc(center, center, innerRadius * 0.58, 0, Math.PI * 2)
-  ctx.fill()
-
-  ctx.strokeStyle = '#3ddad7'
-  ctx.lineWidth = 4
-  ctx.beginPath()
-  ctx.arc(center, center, outerRadius + 10, 0, Math.PI * 2)
-  ctx.stroke()
-
-  return await canvasToBlob(canvas, 'image/png')
-}
-
-async function pngToPdf(png: Blob, orientation: 'portrait' | 'landscape' = 'portrait') {
-  const { PDFDocument } = await import('pdf-lib')
-  const pdf = await PDFDocument.create()
-  const pngBytes = await png.arrayBuffer()
-  const image = await pdf.embedPng(pngBytes)
-  const a4: [number, number] = orientation === 'landscape' ? [842, 595] : [595, 842]
-  const page = pdf.addPage(a4)
-  const { width, height } = image.scaleToFit(a4[0] - 40, a4[1] - 40)
-
-  page.drawImage(image, {
-    x: (a4[0] - width) / 2,
-    y: (a4[1] - height) / 2,
-    width,
-    height
-  })
-
-  const bytes = await pdf.save()
-  return new Blob([new Uint8Array(bytes)], { type: 'application/pdf' })
-}
-
-export async function exportZootropePdf(frames: FrameData[]) {
-  const png = await exportZootropeStrip(frames)
-  return await pngToPdf(png, 'landscape')
-}
-
-export async function exportPhenakistoscopePdf(frames: FrameData[]) {
-  const png = await exportPhenakistoscope(frames)
-  return await pngToPdf(png, 'portrait')
 }

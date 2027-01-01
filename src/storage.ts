@@ -1,19 +1,6 @@
 /*
  * Copyright (C) 2024-2026 Luis Vilela Acuña <contacto@edumind.es>
- * Author: Luis Vilela Acuña
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
- *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * SPDX-License-Identifier: AGPL-3.0-or-later OR EUPL-1.2
  */
 
 import { openDB } from 'idb'
@@ -71,47 +58,76 @@ const dbPromise = openDB<MotionDB>(DB_NAME, 4, {
   }
 })
 
-export async function persistProject(
+// Las operaciones que escriben fotos se hacen de una en una. Dos guardados
+// a la vez podrían pisarse: el primero, al depurar, borraría las fotos
+// nuevas que acaba de escribir el segundo.
+let writeQueue: Promise<unknown> = Promise.resolve()
+
+function inSequence<T>(task: () => Promise<T>): Promise<T> {
+  const result = writeQueue.then(task, task)
+  writeQueue = result.catch(() => {})
+  return result
+}
+
+export function persistProject(
   frames: FrameData[],
   settings: ProjectSettings,
   projectId = DEFAULT_PROJECT_ID,
   projectName?: string
 ) {
-  const db = await dbPromise
-  const tx = db.transaction(['frames', 'projects'], 'readwrite')
-  const framesStore = tx.objectStore('frames')
-  const projectStore = tx.objectStore('projects')
+  // Copia de la lista: quien llama puede seguir añadiendo fotos mientras se guarda
+  const snapshot = [...frames]
+  return inSequence(() => writeProject(snapshot, settings, projectId, projectName))
+}
 
-  await Promise.all(
-    frames.map(async (frame) => {
-      const buffer = await frame.blob.arrayBuffer()
-      return framesStore.put({
-        id: frame.id,
-        source: frame.source,
-        label: frame.label,
-        durationMs: frame.durationMs,
-        width: frame.width,
-        height: frame.height,
-        createdAt: frame.createdAt,
-        buffer,
-        type: frame.blob.type
-      })
-    })
+async function writeProject(
+  frames: FrameData[],
+  settings: ProjectSettings,
+  projectId: string,
+  projectName?: string
+) {
+  const db = await dbPromise
+
+  // Solo se escriben las fotos que aún no están guardadas: una foto no
+  // cambia nunca una vez hecha, así que reescribirlas todas en cada
+  // guardado solo gasta tiempo y batería.
+  const storedIds = new Set(await db.getAllKeys('frames'))
+  const pending = frames.filter((frame) => !storedIds.has(frame.id))
+
+  // Todo lo que haya que esperar se lee ANTES de abrir la transacción:
+  // IndexedDB la da por terminada en cuanto se espera algo que no sea una
+  // petición suya, y los put posteriores fallan con TransactionInactiveError.
+  const records = await Promise.all(
+    pending.map(async (frame) => ({
+      id: frame.id,
+      source: frame.source,
+      label: frame.label,
+      durationMs: frame.durationMs,
+      width: frame.width,
+      height: frame.height,
+      createdAt: frame.createdAt,
+      buffer: await frame.blob.arrayBuffer(),
+      type: frame.blob.type
+    }))
   )
 
   // Preservar el nombre actual si no se pasa uno nuevo
   const existing = await db.get('projects', projectId)
   const name = projectName ?? existing?.name ?? 'Sin título'
 
-  await projectStore.put({
-    id: projectId,
-    name,
-    frameOrder: frames.map((f) => f.id),
-    settings,
-    lastSaved: Date.now()
-  })
-
-  await tx.done
+  const tx = db.transaction(['frames', 'projects'], 'readwrite')
+  const framesStore = tx.objectStore('frames')
+  await Promise.all([
+    ...records.map((record) => framesStore.put(record)),
+    tx.objectStore('projects').put({
+      id: projectId,
+      name,
+      frameOrder: frames.map((f) => f.id),
+      settings,
+      lastSaved: Date.now()
+    }),
+    tx.done
+  ])
 
   try {
     await pruneProjectFrames(projectId, frames.map((f) => f.id))
@@ -184,7 +200,11 @@ export async function renameProject(projectId: string, name: string): Promise<vo
   await db.put('projects', { ...project, name: name.trim() || 'Sin título' })
 }
 
-export async function deleteProject(projectId: string): Promise<void> {
+export function deleteProject(projectId: string): Promise<void> {
+  return inSequence(() => removeProject(projectId))
+}
+
+async function removeProject(projectId: string): Promise<void> {
   const db = await dbPromise
   const project = await db.get('projects', projectId)
   if (!project) return
@@ -217,20 +237,33 @@ export async function pruneProjectFrames(projectId: string, idsToKeep: string[])
     allProjects.flatMap((p) => p.id === projectId ? idsToKeep : p.frameOrder)
   )
 
+  // Se recorren solo las claves: leer cada foto entera para decidir si se
+  // borra obligaría a cargar todo el proyecto en memoria.
   const tx = db.transaction('frames', 'readwrite')
-  const store = tx.objectStore('frames')
-  for await (const cursor of store.iterate()) {
-    if (!allUsedFrameIds.has(cursor.key as string)) {
-      await cursor.delete()
-    }
-  }
-  await tx.done
+  const unused = (await tx.store.getAllKeys()).filter((id) => !allUsedFrameIds.has(id))
+  await Promise.all([...unused.map((id) => tx.store.delete(id)), tx.done])
 }
 
-// Mantener compatibilidad — limpia el proyecto por defecto
+// Borra un proyecto con su narración. Sin id actúa sobre el proyecto por
+// defecto: desde la interfaz hay que pasar siempre el proyecto abierto.
 export async function clearProject(projectId = DEFAULT_PROJECT_ID) {
   await deleteProject(projectId)
   await deleteAudioTrack(projectId)
+}
+
+// Borra todo lo que la app guarda en la base de este dispositivo: todos los
+// proyectos, sus fotos y sus narraciones.
+export function clearAllData(): Promise<void> {
+  return inSequence(async () => {
+    const db = await dbPromise
+    const tx = db.transaction(['frames', 'projects', 'audioTracks'], 'readwrite')
+    await Promise.all([
+      tx.objectStore('frames').clear(),
+      tx.objectStore('projects').clear(),
+      tx.objectStore('audioTracks').clear(),
+      tx.done
+    ])
+  })
 }
 
 // ============================================================
@@ -277,5 +310,5 @@ export async function deleteAudioTrack(projectId: string): Promise<void> {
   await db.delete('audioTracks', projectId)
 }
 
-// Kept for backwards compat with state.ts undo/redo (openDB direct access)
+// Acceso directo a la base, solo para las pruebas
 export { dbPromise }
